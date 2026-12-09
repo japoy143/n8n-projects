@@ -1,0 +1,195 @@
+{
+  "name": "Challenge 2 - Morning Weather Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=7.19&longitude=124.53&current=temperature_2m,wind_speed_10m,precipitation&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,precipitation_probability&timezone=Asia/Manila",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [176, -80],
+      "id": "df252587-7a4f-4abc-99b5-5b23852b86c4",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd6a3e41-496c-49b5-bacb-9e5de5eefb60",
+              "name": "time",
+              "value": "={{ DateTime.fromISO($json.current.time).toFormat('MMMM d, yyyy h:mm a') }}",
+              "type": "string"
+            },
+            {
+              "id": "1d2fa9f1-0b7b-497a-85aa-5512b3c980b4",
+              "name": "willRain",
+              "value": "={{ $json.current.precipitation > 0 ? \"Will Rain\" : \"Will Not Rain\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [480, -80],
+      "id": "7d0d451e-2738-439c-8411-5300424857df",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "text": "=As Of  {{ $json.time }} The Rain Forcast is it {{ $json.willRain }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [800, -80],
+      "id": "93ca3e60-d93f-4db2-aa4f-b9cc9800c02f",
+      "name": "Send a message",
+      "webhookId": "df25091d-3cc7-4dbc-a8cd-1fc0032756a1",
+      "credentials": {
+        "slackApi": {
+          "id": "kyn25W2jlAxYPKek",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [-144, -80],
+      "id": "80934d9b-8d8a-4a28-bf86-8c87e54cda18",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## Morning Weather Bot \n**Goal:** Every weekday at 07:30 your time, send the current Manila (or your city's) weather to Telegram,\nDiscord or email.",
+        "height": 528,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-544, -400],
+      "id": "67710030-9a07-436e-be7a-253761352f03",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Scheduled Trigger\n**Function:** Trigger every 5 minutes",
+        "height": 528,
+        "width": 256,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-224, -400],
+      "id": "e5c05607-c045-4133-9ab2-3ca472d882c8",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP Request to api.open-meteo.com\n\n**Goal:** get the weather in the specific locations using longitude & latitude etc...\n\n**request & params:** https://api.open-meteo.com/v1/forecast?latitude=7.19&longitude=124.53&current=temperature_2m,wind_speed_10m,precipitation&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,precipitation_probability&timezone=Asia/Manila",
+        "height": 528,
+        "width": 288,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [64, -400],
+      "id": "a9a9c750-9362-45d2-80c4-fa12966bc2fc",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Edit Fields Format data outputs\n\n**fields:** time,willRain\n",
+        "height": 528,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [384, -400],
+      "id": "7a00838a-3b70-4fdf-a0f0-21b67c0538be",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Slack Send message node\n\n**Goal:** to send notification \"As Of  {{ $json.time }} The Rain Forcast is it {{ $json.willRain }}\"\n\n**Tips:** use channel id for sending messages to channel. add also the custom app created",
+        "height": 528,
+        "width": 288
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [704, -400],
+      "id": "ab978f21-76b3-431b-adfc-f55ff6119af5",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b732dbc0-7960-4bff-864f-aeae907a2283",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "AgFkskjHdaq6McMs",
+  "tags": []
+}

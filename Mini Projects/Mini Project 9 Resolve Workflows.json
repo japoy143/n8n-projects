@@ -1,0 +1,141 @@
+{
+  "name": "Challenge 9 Resolve Workflows",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "3323aaa6-230f-4729-80ee-3007d372cc21",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "f13a5b00-d9cf-4e63-b5ec-e5a3796d2bc4",
+      "name": "Webhook",
+      "webhookId": "3323aaa6-230f-4729-80ee-3007d372cc21"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "izTp1dLDKezonNNl",
+          "mode": "list",
+          "cachedResultName": "error_alerts",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/izTp1dLDKezonNNl"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "workflow_id",
+              "keyValue": "={{ $json.query.workflow_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "is_resolved": true
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "workflow_url",
+              "displayName": "workflow_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "workflow_id",
+              "displayName": "workflow_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "latest_alert",
+              "displayName": "latest_alert",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "is_resolved",
+              "displayName": "is_resolved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        0
+      ],
+      "id": "620e236c-444c-4454-8ea2-9cd7c149e9d6",
+      "name": "Update row(s)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b417a94b-dc15-44c6-b7ac-311bfb27f9f8",
+  "meta": {
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "zQZyUdGHvFbvEwUO",
+  "tags": []
+}

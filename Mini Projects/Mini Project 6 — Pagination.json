@@ -1,0 +1,246 @@
+{
+  "name": "Challenge 6 — Pagination",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ae084887-6e6f-49bb-ac31-264faf3e07e3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        112
+      ],
+      "id": "b8bf2d25-9735-41ce-a563-61064af7d5de",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "species"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        80
+      ],
+      "id": "2109482a-792c-4066-b939-b1ca9cb854f7",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "url": "https://rickandmortyapi.com/api/character",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "responseContainsNextURL",
+              "nextURL": "={{ $response.body.info.next }}",
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.info.next }}",
+              "requestInterval": 1000
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        288,
+        -320
+      ],
+      "id": "5b07156c-e48d-4396-8f1f-82418cdce0e8",
+      "name": "Pagination ver 1"
+    },
+    {
+      "parameters": {
+        "url": "https://rickandmortyapi.com/api/character",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.info.next }}",
+              "requestInterval": 1000
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        304,
+        224
+      ],
+      "id": "84827f62-3323-48f7-bb59-c8661ff63826",
+      "name": "Pagination Ver 2"
+    },
+    {
+      "parameters": {
+        "content": "## Pagination\n**Goal:** Download all characters from https://rickandmortyapi.com/api/character (it is paginated).",
+        "height": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -64
+      ],
+      "id": "99bf1a01-2410-4d56-a4e4-8bc77165a499",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Manual Trigger\n\n",
+        "height": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -64
+      ],
+      "id": "ab70a583-8b17-4c17-9d39-b789a47efc5a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP Request\n**Goal:** Paginated Request\n\nPagination Mode\n\nResponse Contains url\n\nNext Url\n{{ $response.body.info.next }}\n\n\nPagination Complete When\n\nOther\n\n{{ !$response.body.info.next }}\n\nms 1000",
+        "height": 448,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -576
+      ],
+      "id": "87214c18-ee0f-4dfb-bb36-a450d2b6e2bb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP Request\n**Goal:** Paginated Request\n\nPagination Mode\n\nQuery\n\nPage\n\nValue: {{ $pageCount + 1 }}\n\n\nPagination Complete When\n\nOther\n\n{{ !$response.body.info.next }}\n\nms 1000",
+        "height": 448,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -64
+      ],
+      "id": "52114540-cb93-4bab-9f27-e6b57d3bfd4d",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Split Results\n",
+        "height": 448,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -64
+      ],
+      "id": "26a9eb0b-f7a9-4ade-97d2-52eae057e066",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Summarize By Species\n",
+        "height": 448,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -64
+      ],
+      "id": "e236dd36-88df-487c-b80a-32e6d75bcbe4",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Pagination Ver 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pagination Ver 2": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "02312a8e-b52c-4f9f-abd9-d6566a23a783",
+  "meta": {
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "kAh4hgD30mAY5O6e",
+  "tags": []
+}

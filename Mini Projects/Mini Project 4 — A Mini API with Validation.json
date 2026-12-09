@@ -1,0 +1,528 @@
+{
+  "name": "Challenge 4 — A Mini API with Validation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "5750b513-46cb-409f-b0ec-9967ba72ab48",
+        "authentication": "basicAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [-528, -16],
+      "id": "358d8596-eaa7-4efd-9a53-a92bc904c438",
+      "name": "Webhook",
+      "webhookId": "5750b513-46cb-409f-b0ec-9967ba72ab48",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "s9V2PpkDjtT7tONF",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1232, -304],
+      "id": "53006ef8-ef4e-4405-b587-e29684bea912",
+      "name": "Success"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "55db95ef-0c25-4b07-93cb-9c325bed6cd3",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [784, -256],
+      "id": "2e055d94-00e8-4248-ab9d-867abc4cfb4f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1232, 96],
+      "id": "08367649-914f-465a-a9ba-99e7f417de1d",
+      "name": "Error"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "dda27806-3085-4cb9-9533-e7fadd724225",
+              "leftValue": "={{ $json.done }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [112, -16],
+      "id": "2ba2b3ce-50b0-42a4-8d80-481c68d541f3",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n\"status\":\"Already Processed\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [480, 256],
+      "id": "9c866f8b-1b59-4d9c-90ee-78f6b6326a20",
+      "name": "Success1"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.body.email }}",
+        "options": {
+          "historySize": 10000
+        }
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [-208, -448],
+      "id": "d56008a9-a149-48b9-b6ef-f7b382aa3e3a",
+      "name": "Remove Duplicates",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ntqtKDUjX9fAETOX",
+          "mode": "list",
+          "cachedResultName": "proccessed",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/ntqtKDUjX9fAETOX"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $('Webhook').item.json.body.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "done": true
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "done",
+              "displayName": "done",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1616, -304],
+      "id": "54f86b66-4f2d-4faa-ba95-11487348ed3d",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ntqtKDUjX9fAETOX",
+          "mode": "list",
+          "cachedResultName": "proccessed",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/ntqtKDUjX9fAETOX"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $json.body.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.body.email }}"
+          },
+          "matchingColumns": ["email"],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [-208, -16],
+      "id": "5f6a313b-423d-455b-9414-47fe6ba166ee",
+      "name": "Idempotency"
+    },
+    {
+      "parameters": {
+        "content": "##  A Mini API with Validation \n\n**Goal:**  Build a webhook endpoint that accepts {name, email, budget} and returns a proper response.",
+        "height": 432,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-976, -208],
+      "id": "26bb5c08-5d03-4503-9401-c915ae782abd",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "##  Webhook\n\n**Goal:** Lock down a webhook by setting up a basic auth \n\nonly: user and password",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-624, -208],
+      "id": "19083b7b-d60b-4541-9e41-c6660601ab4b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "##  Data Table For Idempotency\n\n**Goal:** To run only once per transaction\n\n**set up:** i used email to check if transaction is already processed but preferably used id's for checking like transaction id or order id rather than email \n\n",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-304, -208],
+      "id": "70d9bb98-2324-47c5-93dd-3a462b81f94f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "##  Easy Way\n\n**Goal:** To run only once per transaction\n\n**set up:** i used email to check if transaction is already processed but preferably used id's for checking like transaction id or order id rather than email \n\n",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-304, -640],
+      "id": "065a5c27-9674-4572-a0cd-918ad654f535",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "##  If Condition\n\n**Goal:** Check if status is not done\n\n\n",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [16, -208],
+      "id": "33cbf25b-6569-47c4-90c1-f2878a6b4771",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst name = $('Webhook').first().json.body.name;\nconst email = $('Webhook').first().json.body.email;\nconst budget = $('Webhook').first().json.body.budget;\n\nif (email.includes(\"@\") && typeof budget === \"number\" && !isNaN(budget)) {\n  \n   return {\n            \"valid\":true,\n            \"response\":{\n              \"status\": \"ok\",\n              \"id\":$execution.id\n            }\n          }\n}else{\n    return{\n            \"valid\":false,\n             \"response\":{\n              \"error\": \"Invalid Input\",\n            }\n          }\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, -256],
+      "id": "24546bf1-14e2-406e-8502-d053d6bc1974",
+      "name": "Format"
+    },
+    {
+      "parameters": {
+        "content": "##  Format Data By Code node and Response\n\n\n",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [384, -448],
+      "id": "3fe1cedf-3ffb-4be4-86a9-50067d01cf3e",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "##  Already Processed Response\n\n\n**{\n\"status\":\"Already Processed\"\n}**\n\n**Response Code:** 200\n",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [384, 48],
+      "id": "a72023e6-eef0-46cc-b7e6-9496e5999224",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "##  Check if Valid request \n\n\n\n",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [704, -448],
+      "id": "e76b0700-adb2-4e40-a09f-5b0a4b7f49f7",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "##  Invalid Response\n\n\n**{\n            \"valid\":false,\n             \"response\":{\n              \"error\": \"Invalid Input\",\n            }\n          }**\n\n**Response Code:** 400\n",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1136, -128],
+      "id": "f97ff8cb-3a46-4401-966e-74981c3dafe7",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Valid & Success Response\n\n\n**{\n            \"valid\":true,\n            \"response\":{\n              \"status\": \"ok\",\n              \"id\":$execution.id\n            }\n          }**\n\n**Response Code:** 200\n",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1136, -576],
+      "id": "54720824-60d5-4c37-be03-913a6b11e70e",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## Update Data Table\n\n\n**Function:** Update the processed table status \"done\" true\n",
+        "height": 416,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1504, -576],
+      "id": "9fd1ed49-6646-474e-9c7e-964ed933258a",
+      "name": "Sticky Note10"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "friended-nonappropriative-lisette.ngrok-free.dev",
+            "user-agent": "PostmanRuntime/2.18.0",
+            "content-length": "75",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br",
+            "authorization": "Basic cmFpbjoxMjM=",
+            "cache-control": "no-cache",
+            "content-type": "application/json",
+            "postman-token": "eda09184-8255-4598-8502-bc9938f2b27b",
+            "x-forwarded-for": "61.245.13.131, 52.23.177.192",
+            "x-forwarded-host": "friended-nonappropriative-lisette.ngrok-free.dev",
+            "x-forwarded-proto": "https"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "name": "rainier",
+            "email": "",
+            "budget": 100
+          },
+          "webhookUrl": "https://friended-nonappropriative-lisette.ngrok-free.dev/webhook/5750b513-46cb-409f-b0ec-9967ba72ab48",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Format",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Success1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Success": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Idempotency": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "96ecc07c-5592-4b6b-ad42-fb387847d454",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "QQlX09pQOqRXBl2m",
+  "tags": []
+}

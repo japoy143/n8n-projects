@@ -1,0 +1,431 @@
+{
+  "name": "Challenge 20 — Mini-RAG with Citations",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0c4df770-81b0-44d2-9d27-f2a0c1b62d6d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        1712,
+        16
+      ],
+      "id": "3b5d133e-e494-4971-9b9f-c990af2288df",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        368
+      ],
+      "id": "8186b627-6c2b-43a6-ba45-bdc2f83bc47d",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1744,
+        416
+      ],
+      "id": "f5340807-730a-46c9-bef5-c915fa2948c8",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "3k6BSmh6pIWEC6FX",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        2256,
+        16
+      ],
+      "id": "54a8dbfc-3d6e-4547-9d6b-d33de3e2a079",
+      "name": "Wait",
+      "webhookId": "8cd8bca5-c192-4895-b207-3a390432ab40"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $json.files }}",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1392,
+        16
+      ],
+      "id": "cd294453-6e5d-4511-bc53-d4dec9f97fcc",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "IaT9aOJrxzYdrEfY",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "2fffb997-4650-4c0a-b922-98c54d3be3e1",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "files",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        0
+      ],
+      "id": "f4a748da-f73e-40ae-9cba-a523ae92f351",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "98f2f750-9a83-4251-8afc-dc12d948f96d",
+              "name": "files",
+              "value": "[\"https://drive.google.com/file/d/1IJXcASCPunBmGfubN8mu6M39wt27qDIP/view?usp=drive_link\",\"https://drive.google.com/file/d/18VxZXbEyBy49dGB_CH76qjtaSeHq3-YG/view?usp=drive_link\",\"https://drive.google.com/file/d/1h9KId5g4PcNRabzSlCFIqm_HrCxx-zOK/view?usp=drive_link\"]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        352,
+        0
+      ],
+      "id": "c12a841e-893e-46ec-abf5-11dd16c9af37",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "## Mini-RAG with Citations\n**Goal:** Answer questions from 3 documents (any PDFs or Google Docs you own: a lease, a product manu‐\nal, a policy).",
+        "height": 288,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        -48
+      ],
+      "id": "8e875c80-1799-478d-ae74-d63620129def",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Manual Trigger\n",
+        "height": 288,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -80
+      ],
+      "id": "76ce853b-bf67-4832-9b01-4f5170a85104",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Edit Fields\n\nSet sample list urls\n",
+        "height": 288,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -80
+      ],
+      "id": "35ead398-d3ec-460c-adb9-42876f665ffd",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Split Out List \n\n\n",
+        "height": 288,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -80
+      ],
+      "id": "0053135d-f755-4640-af19-53a4be3ac18e",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Loop over items \n\n\n",
+        "height": 288,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        928,
+        -80
+      ],
+      "id": "50ad855b-cd8c-4ea8-a53f-4bc3e9bd343c",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Download the files in Google Drive\nusing the urls\n\n\n",
+        "height": 288,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        -80
+      ],
+      "id": "c2833ef3-66a9-4d6d-8d17-619da712c44b",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Simple vector store\n\nInsert documents\n\nadd embedding\n\nadd default data loader",
+        "height": 288,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        -80
+      ],
+      "id": "24b96ff6-eee4-4256-8ad1-f204d5024c20",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "##  AI Model Embeddings\n\n\nSet open AI embeddings",
+        "height": 288,
+        "width": 208,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        256
+      ],
+      "id": "61760817-cee4-4881-94cf-9a17d32c0003",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "##  Default Data Loader\n\n\n",
+        "height": 288,
+        "width": 208,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1936,
+        256
+      ],
+      "id": "5d86a75b-2be5-4fbb-b6b5-a79a38de8478",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "##  Wait 5 Seconds\n\n\n",
+        "height": 288,
+        "width": 208,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2208,
+        -96
+      ],
+      "id": "2f67d8ce-6a78-4744-9097-c8eda97a63ed",
+      "name": "Sticky Note9"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "829dc93c-fae9-425b-bf02-c3518eb64e65",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "4NSXpJ7kH1UuqX2o",
+  "tags": []
+}

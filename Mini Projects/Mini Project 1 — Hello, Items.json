@@ -1,0 +1,288 @@
+{
+  "name": "Challenge 1 — Hello, Items",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        128,
+        0
+      ],
+      "id": "bff3ed52-6ca8-4a3b-9f93-349d3e2536bb",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        864,
+        0
+      ],
+      "id": "f011a525-d4ce-4ac6-a700-a29772cb8f92",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da0b1874-e6d6-4f22-ac72-69ecce22215a",
+              "name": "firstname",
+              "value": "Maria",
+              "type": "string"
+            },
+            {
+              "id": "43e9ea69-2345-40d0-a0ca-02a6f49ae527",
+              "name": "lastname",
+              "value": "Santos",
+              "type": "string"
+            },
+            {
+              "id": "2c264482-316b-4774-9a73-b32a146f31ed",
+              "name": "email",
+              "value": "maria.santos@example.com",
+              "type": "string"
+            },
+            {
+              "id": "217c9f7f-997d-4022-8df0-5f0bb3aa1bab",
+              "name": "signupDate",
+              "value": "2026-11-08T09:14:00Z",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        400,
+        -128
+      ],
+      "id": "e9fa83ee-ae92-47f0-9ebe-607711d4cadd",
+      "name": "Contact 1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da0b1874-e6d6-4f22-ac72-69ecce22215a",
+              "name": "firstname",
+              "value": "James",
+              "type": "string"
+            },
+            {
+              "id": "43e9ea69-2345-40d0-a0ca-02a6f49ae527",
+              "name": "lastname",
+              "value": "Carter",
+              "type": "string"
+            },
+            {
+              "id": "2c264482-316b-4774-9a73-b32a146f31ed",
+              "name": "email",
+              "value": "james.carter@example.com",
+              "type": "string"
+            },
+            {
+              "id": "217c9f7f-997d-4022-8df0-5f0bb3aa1bab",
+              "name": "signupDate",
+              "value": "2026-01-21T15:42:00Z",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        416,
+        0
+      ],
+      "id": "a629c179-9af0-4912-a781-e29f63474ba7",
+      "name": "Contact 2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da0b1874-e6d6-4f22-ac72-69ecce22215a",
+              "name": "firstname",
+              "value": "Aiko",
+              "type": "string"
+            },
+            {
+              "id": "43e9ea69-2345-40d0-a0ca-02a6f49ae527",
+              "name": "lastname",
+              "value": "Tanaka",
+              "type": "string"
+            },
+            {
+              "id": "2c264482-316b-4774-9a73-b32a146f31ed",
+              "name": "email",
+              "value": "aiko.tanaka@example.com",
+              "type": "string"
+            },
+            {
+              "id": "217c9f7f-997d-4022-8df0-5f0bb3aa1bab",
+              "name": "signupDate",
+              "value": "2026-02-03T02:05:00Z",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        416,
+        128
+      ],
+      "id": "3dd2a074-aa27-441d-ba6b-e18355c117b8",
+      "name": "Contact 3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a95b10e0-c0c4-4263-99ad-0dcd29c4a529",
+              "name": "fullName",
+              "value": "={{ $json.firstname }} {{ $json.lastname }}",
+              "type": "string"
+            },
+            {
+              "id": "a43ca084-ac65-4d88-bc7d-c6f39c8a4aef",
+              "name": "emailClean",
+              "value": "={{ $json.email.trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "c6738421-3876-41db-aecd-7cac032a7349",
+              "name": "daySinceSignup",
+              "value": "={{ Math.floor($now.diff(DateTime.fromISO($json.signupDate), 'days').days) }}",
+              "type": "string"
+            },
+            {
+              "id": "757a7a57-e3ce-446e-b8a1-58eb5cef0da0",
+              "name": "segment",
+              "value": "={{ Math.floor($now.diff(DateTime.fromISO($json.signupDate), 'days').days)  < 30 ? \"new\" : \"existing\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1088,
+        16
+      ],
+      "id": "9a115640-0321-4a6a-a93c-9b9bcbceb7a7",
+      "name": "Formatted Data"
+    },
+    {
+      "parameters": {
+        "content": "## Check User Sign Up Date\n\n### 1. Created 3 sample data in edit fields\n\n### 2. Set segment status to \"new\" if date sign up is under 30 days if not then \"existing\"",
+        "height": 288,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -112
+      ],
+      "id": "c0d17a23-cb1d-403f-a17f-82f5a0bf44bd",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Contact 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contact 2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contact 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Formatted Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact 1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact 2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Contact 3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "46b59601-29ee-4b55-95c0-6582b09c54e8",
+  "meta": {
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "xDq5N7P4jWwxJflX",
+  "tags": []
+}

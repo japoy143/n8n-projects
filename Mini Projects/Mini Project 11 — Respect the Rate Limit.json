@@ -1,0 +1,233 @@
+{
+  "name": "Challenge 11 — Respect the Rate Limit",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        0
+      ],
+      "id": "fdbfb813-f1c5-4e35-8bee-2ec4c247c85a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        576,
+        16
+      ],
+      "id": "aae9d2ea-6f51-4737-b263-6041bbd06adb",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        320,
+        0
+      ],
+      "id": "b99e9056-29e7-4101-8987-4eda04f2b6ce",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "return Array.from({ length: 50 }, (_, i) => ({ json: { round: i + 1 } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        0
+      ],
+      "id": "80da2c02-c2bd-4ebc-9bb5-d72bc7a782cc",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        16
+      ],
+      "id": "ffcd7522-207c-419a-aa1f-7d6241691fe4",
+      "name": "Wait",
+      "webhookId": "fb27c3f1-eb11-42a7-b9dd-4068d2cade97"
+    },
+    {
+      "parameters": {
+        "content": "## Respect the Rate Limit\n**Goal:** Send 50 items to an API that allows only 5 requests per 2 seconds (simulate this with https://\nhttpbin.org/post).",
+        "height": 240,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -48
+      ],
+      "id": "a8ff0b1d-6955-479a-8baa-59f34b32e1a1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Manual Trigger\n",
+        "height": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        -96
+      ],
+      "id": "273777c8-044a-475e-b476-905a9a28b44b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Code node\n\n**Goal:** Generate 50 items in array as a sample payload \n\n",
+        "height": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -96
+      ],
+      "id": "d8481d84-8c0d-4c73-83c5-f665c1b186dc",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Loop Over The items \n\n50 items in a batch of 5\n\n\n",
+        "height": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -96
+      ],
+      "id": "8617a09e-b056-449e-8924-00dac5ca2131",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP request\n\nPost five time to test\n\nRetry on fail\n\n2000ms\n\n\n\n\n",
+        "height": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -96
+      ],
+      "id": "568ff2e1-4df9-4f1a-86f4-e6fc0531a6d3",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Wait 5 Seconds\n\nfor rate limit \n\n\n\n\n\n",
+        "height": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -96
+      ],
+      "id": "fb6ade71-8eef-4e78-b862-90328a9fb59b",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c090e235-7cb6-4a01-ae48-6b85da76d7af",
+  "meta": {
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "gEPyKwBkHBpokAgm",
+  "tags": []
+}

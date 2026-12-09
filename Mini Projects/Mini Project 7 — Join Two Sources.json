@@ -1,0 +1,319 @@
+{
+  "name": "Challenge 7 — Join Two Sources",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -16
+      ],
+      "id": "e94ce908-9424-4b0a-a4a5-19bf958d9ff5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/users",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        272,
+        64
+      ],
+      "id": "a3e9b7c8-976a-484e-9256-b1754abd7725",
+      "name": "Get Users"
+    },
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/posts",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        272,
+        -96
+      ],
+      "id": "b9c2f04f-709a-4abb-b89f-85ae82181fcf",
+      "name": "Get Posts"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "append",
+              "field": "title"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "name",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        0
+      ],
+      "id": "48f1300e-9d8a-4c74-bd53-d46c17b47465",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2a67c43b-23eb-42e4-8046-4f199be35515",
+              "name": "postTitles",
+              "value": "={{ $json.appended_title }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1312,
+        0
+      ],
+      "id": "d0189510-90c7-4e5e-9395-542404721e7c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "userId",
+              "field2": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        608,
+        0
+      ],
+      "id": "1ae13192-1bae-43f5-ac0d-3d9dc2637456",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "mode": "combineBySql",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        752,
+        -416
+      ],
+      "id": "f6d92ca1-e263-4281-a4e7-1af495c8741c",
+      "name": "Merge SQL Queary1"
+    },
+    {
+      "parameters": {
+        "path": "949d0825-5ba7-4326-8f31-e4cfe915a368",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        -416
+      ],
+      "id": "291f2e3e-34eb-457a-b01b-57f27822e163",
+      "name": "Webhook",
+      "webhookId": "949d0825-5ba7-4326-8f31-e4cfe915a368"
+    },
+    {
+      "parameters": {
+        "content": "## Join Two Sources\n**Goal:** Combine users and posts from JSONPlaceholder into one item per user with a postTitles list.",
+        "height": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -128
+      ],
+      "id": "994efc02-8021-4ee8-bab5-9af9b951e505",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Manual Trigger",
+        "height": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        -128
+      ],
+      "id": "ff3cdabe-a9ed-446a-98d8-f66883c81012",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP request \n\nGet: Posts \nhttps://jsonplaceholder.typicode.com/posts\nGet: Users\nhttps://jsonplaceholder.typicode.com/users\n",
+        "height": 592,
+        "width": 336,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        144,
+        -272
+      ],
+      "id": "f979ceda-e708-4b6b-be48-a08fabe589d4",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Merge Response\n\nCombine By\n\nPosts Response\nInput 1: UserId\n\nUsers Response\ninput 2: id",
+        "height": 592,
+        "width": 336,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        496,
+        -272
+      ],
+      "id": "f9591b10-d408-4fe6-bf30-29ec43f2f35a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Summarize\n\nAppend By Title\n\nSplit by name\n\n\n\nsample output: \n{ \n\"appended_title\": \n[\n\"sunt aut facere repellat provident occaecati excepturi optio reprehenderit\",\n\"qui est esse\",\n\"ea molestias quasi exercitationem repellat qui ipsa sit aut\",\n\"eum et est occaecati\",\n\"nesciunt quas odio\",\n\"dolorem eum magni eos aperiam quia\",\n\"magnam facilis autem\",\n\"dolorem dolore est ipsam\",\n\"nesciunt iure omnis dolorem tempora et accusantium\",\n\"optio molestias id quia eum\"\n],\n  \n\"name\": \n\"Leanne Graham\"\n  \n},",
+        "height": 592,
+        "width": 336,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        848,
+        -272
+      ],
+      "id": "b3476e58-767a-4659-b092-a12d52ae2a35",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Edit Fields\n\n\n**Fields:** postTitles",
+        "height": 592,
+        "width": 336,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        -272
+      ],
+      "id": "16033be6-744c-4258-846d-6a9be3563e00",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Posts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Users": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get Posts": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "MqTrgAj44BxCqy85",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "9ce9520e-c289-4894-81ca-0a7916245bf4",
+  "meta": {
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "PqxaKESAUAuPOSgA",
+  "tags": []
+}

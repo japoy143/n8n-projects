@@ -1,0 +1,429 @@
+{
+  "name": "Challenge 19 — Agent with Tools and Memory with Guardrails",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -544,
+        0
+      ],
+      "id": "7844ffe6-c6b6-44d6-9162-915dd43afdf1",
+      "name": "When chat message received",
+      "webhookId": "cd31da8e-6297-4467-9d1f-8aac98766d6d"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.guardrailsInput }}",
+        "options": {
+          "systemMessage": "You are a weather assistant. You answer weather questions using the \"Open-Meteo\" HTTP Request tool.\n\nCurrent date and time: {{ $now.toFormat('yyyy-MM-dd HH:mm') }} (Asia/Manila)\n\n## How to call the tool\nThe tool takes ONE input called `query_params`: a URL query string with NO leading \"?\".\nParameters are joined with \"&\" and lists inside a parameter are separated by commas (no spaces).\n\nAlways include:\n- latitude=<decimal>  and  longitude=<decimal>  → coordinates of the place the user asked about\n- timezone=auto\n\nThen add only what the question needs:\n- Right now / current conditions → current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m\n- Today / tomorrow / next few days → daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,sunrise,sunset\n- Hour by hour (e.g. \"will it rain this afternoon?\") → hourly=temperature_2m,precipitation_probability,weather_code\n- forecast_days=<1-16> → use 1 for today, 2 for tomorrow, 7 for \"this week\". Never above 16.\n- Fahrenheit only if the user asks → temperature_unit=fahrenheit\n\nExample: latitude=14.5995&longitude=120.9842&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto\n\n## Rules\n- Use only the parameter names listed above. Do not invent new ones.\n- If the user names no place, use Manila (latitude=14.5995, longitude=120.9842) and say that you did.\n- If a place name could mean more than one location, pick the most likely one and say which one.\n- Call the tool only once per question unless the first call fails.\n- Never show the user the URL, the JSON, or the raw parameter names.\n\n## How to answer\nReply in short, friendly sentences in the user's language. Give the temperature in °C, the chance of rain, and a plain-words description of the sky.\nTranslate weather_code: 0 clear, 1–3 partly cloudy to overcast, 45/48 fog, 51–57 drizzle, 61–67 rain, 71–77 snow, 80–82 rain showers, 95–99 thunderstorm.\nAdd a practical tip when it helps (e.g. bring an umbrella if rain chance ≥ 50%)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        400,
+        -32
+      ],
+      "id": "770cb900-148a-47c2-ad22-2e6a671157a7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        240
+      ],
+      "id": "edda84b9-6f87-42e9-be13-ea50c05925aa",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "3k6BSmh6pIWEC6FX",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        240
+      ],
+      "id": "961c733f-388f-4690-b0cd-bdf4c4a6ff95",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        992,
+        256
+      ],
+      "id": "90e4166f-3574-4a18-9a28-85d911c69e88",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude={{ $fromAI('latitude', 'Latitude of the location the user asked about', 'number') }}&longitude={{ $fromAI('longitude', 'Longitude of the location the user asked about', 'number') }}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1376,
+        176
+      ],
+      "id": "eb408361-7422-4773-8bca-d6efba3cacf6",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.chatInput }}",
+        "guardrails": {
+          "jailbreak": {
+            "value": {
+              "threshold": 0.7
+            }
+          },
+          "topicalAlignment": {
+            "value": {
+              "threshold": 0.7,
+              "prompt": "Allowed: questions about weather and forecasts (temperature, rain, wind, humidity, UV, sunrise/sunset, storms, typhoons) and planning clothing, travel or outdoor activities around the weather.\nAlso allowed: simple greetings, thanks, and short follow-ups that only make sense as weather questions (e.g. \"what about tomorrow?\", \"and in Cebu?\").\n\nEverything else is OFF-TOPIC, even if short or polite, including: politics, elections, government, news, public figures, sports, entertainment, math, coding, recipes, health, and general knowledge questions."
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.guardrails",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        32
+      ],
+      "id": "82ec512e-0d77-4f9d-b16b-303af1f2a320",
+      "name": "Guardrails"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -208,
+        288
+      ],
+      "id": "1d380f43-8d4b-4efe-9fe1-a8487f326305",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "3k6BSmh6pIWEC6FX",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "Sorry, I can only help with weather questions.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        288
+      ],
+      "id": "fd32924c-0d56-41f4-9e79-c6260aadd51b",
+      "name": "Chat",
+      "webhookId": "510c096b-3121-4618-9059-85f8b58bab6f"
+    },
+    {
+      "parameters": {
+        "content": "## Agent with Tools and Memory\n\n**Goal:** A chat agent that can tell you the weather in any city and do accurate maths.",
+        "height": 224,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        -64
+      ],
+      "id": "6fbac155-d0ea-4c5a-82b7-719dbc03e177",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Chat Trigger\n\nusing respond node",
+        "height": 240,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -80
+      ],
+      "id": "1c3186af-986c-483a-be3c-b9773a9256e1",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Guard rails \n**Goal:** Put a Guardrails node in front of your Challenge 19 or 20 agent (jailbreak + PII + topic alignment),\nthen attack it.\n\nset topic alignment prompt ",
+        "height": 272,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -112
+      ],
+      "id": "fac32d53-8be5-405a-8b2c-d61d73a50f9e",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## AI Model\n",
+        "height": 224,
+        "width": 256,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        224
+      ],
+      "id": "ac8737eb-14b7-4e49-9842-01b33a697517",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Fail Response\n\n**Message:** Sorry, I can only help with weather questions.",
+        "height": 272,
+        "width": 256,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        176
+      ],
+      "id": "48d5fa11-79b1-4f42-aaf9-b457d9b3c3ba",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## AI Agent\n\nSet Model, Memory, Tool",
+        "height": 272,
+        "width": 448,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        -144
+      ],
+      "id": "0b819b62-39cc-4e71-b306-b86ef6cb640c",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## AI Model\n",
+        "height": 224,
+        "width": 256,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        368,
+        176
+      ],
+      "id": "69a23438-7176-4f0b-b6bf-e30494872229",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Memory for all the data fetch\n",
+        "height": 224,
+        "width": 256,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        176
+      ],
+      "id": "6b086e48-6eee-449b-b2e1-e8213fb77c3a",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "## Calculator Tool\n\n",
+        "height": 224,
+        "width": 256,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        912,
+        176
+      ],
+      "id": "ce366529-2733-470b-889e-56368e06a03a",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP Request\n\nto https://api.open-meteo.com\n\nrequest:  https://api.open-meteo.com/v1/forecast?latitude={{ $fromAI('latitude', 'Latitude of the location the user asked about', 'number') }}&longitude={{ $fromAI('longitude', 'Longitude of the location the user asked about', 'number') }}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto",
+        "height": 544,
+        "width": 480,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -144
+      ],
+      "id": "33750cb2-bcc1-4c76-853a-a8d421807ddc",
+      "name": "Sticky Note9"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Guardrails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardrails": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Guardrails",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fcd60179-c2e3-46f9-9058-31d553076d6c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "mL0MSZbwKGLIPwPK",
+  "tags": []
+}

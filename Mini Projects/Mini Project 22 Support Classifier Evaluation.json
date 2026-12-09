@@ -1,0 +1,657 @@
+{
+  "name": "Challenge 22 Support Classifier Evaluation",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Support classifier evaluation\n1. Load **eval_dataset_ready.csv** into a Data table (columns: message, expected).\n2. Pick that table in **When fetching a dataset row** AND in **Set Outputs**.\n3. Select your OpenAI credential in **OpenAI Chat Model**.\n4. Open the **Evaluations** tab and click **Run Test**.\n\nSet Outputs writes `actual` and `correct` back to each row.\nSet Metrics sends `accuracy` (average of correct) to the Evaluations tab.",
+        "height": 300,
+        "width": 420
+      },
+      "id": "e94cb200-4bb3-4fb4-8fc2-66c184fd157f",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Plwx3407ZI9QY0cP",
+          "mode": "list",
+          "cachedResultName": "eval dataset ready",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/Plwx3407ZI9QY0cP"
+        }
+      },
+      "id": "6dd2b434-428e-42a4-811d-80fc8d57c410",
+      "name": "When fetching a dataset row",
+      "type": "n8n-nodes-base.evaluationTrigger",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.message }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "shipping",
+              "description": "Order status, shipping delays, tracking numbers, and deliveries that are late, missing, or marked delivered but not received. Also changing the delivery address."
+            },
+            {
+              "category": "billing",
+              "description": "Money and payments: charges, double charges, wrong fees, refunds, payment methods (GCash, card, cash on delivery, installments), promo or discount codes, receipts and invoices."
+            },
+            {
+              "category": "returns",
+              "description": "Returning, exchanging, or replacing an item that arrived wrong, damaged, or defective."
+            },
+            {
+              "category": "account",
+              "description": "Login problems, password resets, changing account details such as email, and hacked or compromised accounts."
+            },
+            {
+              "category": "product",
+              "description": "Questions about products: stock and availability, specs, sizes, compatibility, and warranty coverage."
+            },
+            {
+              "category": "feedback",
+              "description": "Praise, thank-you messages, general comments about the service, and suggestions for improvement."
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other"
+        }
+      },
+      "id": "c0ab333f-ee42-42f3-825a-bf49fb449e52",
+      "name": "Text Classifier",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "ee2bac7d-b655-47e7-8499-33dc3273df92",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        896
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "3k6BSmh6pIWEC6FX",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d9a49067-bb7d-406b-b9e6-1bdfa8acb2d5",
+              "name": "actual",
+              "value": "shipping",
+              "type": "string"
+            },
+            {
+              "id": "61251870-aefe-4f0c-a188-3bf2c5c40957",
+              "name": "correct",
+              "value": "={{ String($('When fetching a dataset row').first().json.expected ?? '').trim().toLowerCase() === 'shipping' ? 1 : 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d3e1f78-d6c6-4a19-96e1-470f79441030",
+      "name": "Result shipping",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1424,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e301991-ade5-4bd8-9e8d-5067ce5b8dd7",
+              "name": "actual",
+              "value": "billing",
+              "type": "string"
+            },
+            {
+              "id": "ccde07e4-ac7d-4d1c-8c0b-7275f7653f4a",
+              "name": "correct",
+              "value": "={{ String($('When fetching a dataset row').first().json.expected ?? '').trim().toLowerCase() === 'billing' ? 1 : 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f516f3bd-8c8f-4f8b-9c3e-448e616e6f25",
+      "name": "Result billing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1424,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff47cfbc-006e-4c6d-9d2e-d574ff523d1d",
+              "name": "actual",
+              "value": "returns",
+              "type": "string"
+            },
+            {
+              "id": "e82e9075-44a9-4658-80f2-00eb5f2b99de",
+              "name": "correct",
+              "value": "={{ String($('When fetching a dataset row').first().json.expected ?? '').trim().toLowerCase() === 'returns' ? 1 : 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a7f150c0-523d-4844-a7d6-3dda85e900c1",
+      "name": "Result returns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1424,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f1ce903-3f7f-4b61-a51b-df102c25c6c1",
+              "name": "actual",
+              "value": "account",
+              "type": "string"
+            },
+            {
+              "id": "1e7cd51d-b46f-4b72-a2f0-352f6ecb3815",
+              "name": "correct",
+              "value": "={{ String($('When fetching a dataset row').first().json.expected ?? '').trim().toLowerCase() === 'account' ? 1 : 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6e9f9434-0e50-4430-b988-04605e66c663",
+      "name": "Result account",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1424,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2598be2-8c11-422f-89aa-1571c8059b5e",
+              "name": "actual",
+              "value": "product",
+              "type": "string"
+            },
+            {
+              "id": "cf059387-51fb-4b27-8a42-7347339cc4ca",
+              "name": "correct",
+              "value": "={{ String($('When fetching a dataset row').first().json.expected ?? '').trim().toLowerCase() === 'product' ? 1 : 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6dd2df23-aff1-4b69-857d-fe877047e3ec",
+      "name": "Result product",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1424,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1d2351c-f99f-4205-b7b6-0c2f3f87df4a",
+              "name": "actual",
+              "value": "feedback",
+              "type": "string"
+            },
+            {
+              "id": "50288a9e-6144-42ad-b97f-6fa431689ca2",
+              "name": "correct",
+              "value": "={{ String($('When fetching a dataset row').first().json.expected ?? '').trim().toLowerCase() === 'feedback' ? 1 : 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6077ec92-b8fb-4276-87cf-ded09ba82a57",
+      "name": "Result feedback",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1424,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "29d7df9b-406b-479b-8944-3b0fcb6e1217",
+              "name": "actual",
+              "value": "other",
+              "type": "string"
+            },
+            {
+              "id": "17f64cb5-cedf-447e-b482-2a21bc896f09",
+              "name": "correct",
+              "value": "={{ String($('When fetching a dataset row').first().json.expected ?? '').trim().toLowerCase() === 'other' ? 1 : 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "153ffb69-8330-4ee9-899f-bc4886817e30",
+      "name": "Result other",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1424,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "source": "dataTable",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Plwx3407ZI9QY0cP",
+          "mode": "list",
+          "cachedResultName": "eval dataset ready",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/Plwx3407ZI9QY0cP"
+        },
+        "outputs": {
+          "values": [
+            {
+              "outputName": "actual",
+              "outputValue": "={{ $json.actual }}"
+            },
+            {
+              "outputName": "correct",
+              "outputValue": "={{ $json.correct }}"
+            }
+          ]
+        }
+      },
+      "id": "a329ad50-2b25-4a6f-8fef-7c0d40e2b92b",
+      "name": "Set Outputs",
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.7,
+      "position": [
+        1968,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "setMetrics",
+        "metric": "customMetrics",
+        "metrics": {
+          "assignments": [
+            {
+              "id": "fe6ac72f-1fac-4f58-93e3-77fd98442715",
+              "name": "accuracy",
+              "value": "={{ $json.correct }}",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "dc86df13-4735-431d-969d-6831beaa8954",
+      "name": "Set Metrics",
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.7,
+      "position": [
+        2352,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Measure It (Evaluations)\n**Goal:** Turn Challenge 17 into an evaluated workflow.",
+        "height": 224,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        112,
+        384
+      ],
+      "id": "713941d8-5b37-4e84-9d06-a08931d2aa34",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## When fetching a dataset row\n\ndata list: a list of result of messages classified from text classifier",
+        "height": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        320
+      ],
+      "id": "7d064097-479f-4bcd-84e7-d4c708dfed85",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Text Classifier\n\nAdd ai model\n\nset Category -> Correct Description\n\nIt will match from  the input",
+        "height": 464,
+        "width": 384,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        736,
+        272
+      ],
+      "id": "b9e65dd6-2131-4520-a415-74c4e73f9c2b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## AI Model\n",
+        "height": 320,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        784
+      ],
+      "id": "bf502fd3-6d57-454a-9c67-ded007ba8855",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Edit Fields in Proper Routes\n\n\n\n\nactual category\nval: shipping\n\n\n\ncorrect\nval:{{ String($('When fetching a dataset row').first().json.expected ?? '').trim().toLowerCase() === 'shipping' ? 1 : 0 }}\n",
+        "height": 1088,
+        "width": 528,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -80
+      ],
+      "id": "ad170aac-3f22-4084-84af-41820597c566",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Set Outputs back to the data table \n\n\n\n\n\nset the data back to the data table \n\nactual:billing\ncorrect: 1",
+        "height": 1088,
+        "width": 528,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        -64
+      ],
+      "id": "72c9900d-e52c-492d-97e7-42dfee04675f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Set Metrics\n\n\n\n\n\naccuracy: 1",
+        "height": 1088,
+        "width": 528,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2304,
+        -64
+      ],
+      "id": "371aa671-ef0e-4954-b3bb-2e34ee2e1bb4",
+      "name": "Sticky Note6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When fetching a dataset row": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Result shipping",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result billing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result returns",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result account",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result product",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result feedback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result other",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Outputs": {
+      "main": [
+        [
+          {
+            "node": "Set Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result shipping": {
+      "main": [
+        [
+          {
+            "node": "Set Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result billing": {
+      "main": [
+        [
+          {
+            "node": "Set Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result returns": {
+      "main": [
+        [
+          {
+            "node": "Set Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result account": {
+      "main": [
+        [
+          {
+            "node": "Set Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result product": {
+      "main": [
+        [
+          {
+            "node": "Set Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result feedback": {
+      "main": [
+        [
+          {
+            "node": "Set Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result other": {
+      "main": [
+        [
+          {
+            "node": "Set Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6afedbb0-3948-46c1-8af3-99084cedbf86",
+  "meta": {
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "P00MaOCfZ0Ydw5Z1",
+  "tags": []
+}
