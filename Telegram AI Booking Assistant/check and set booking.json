@@ -1,0 +1,679 @@
+{
+  "name": "Project 6.2 — Check And Set Booking",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chat_id"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "phone"
+            },
+            {
+              "name": "service"
+            },
+            {
+              "name": "start_iso"
+            },
+            {
+              "name": "email"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -608,
+        -912
+      ],
+      "id": "3b130f35-0273-4448-a62a-696d98420122",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "content": "## Use For Dental Appointment\n",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -976
+      ],
+      "id": "b3532692-e6a9-4704-9417-3090756153d1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a1f0c2d4-1111-4a2b-9c3d-000000000002",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        112,
+        -896
+      ],
+      "id": "a18cf075-14b9-4956-99b5-d5e01a40766e",
+      "name": "Is Time Valid"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, status: 'invalid_time', message: `That schedule cannot be booked (${$json.error}).` } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        -496
+      ],
+      "id": "e475f340-8eec-4f2a-a3f8-772ad74c6433",
+      "name": "Invalid Time Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst ZONE = 'Asia/Manila';\n\n// --- Edit these to match the clinic ---\nconst MIN_NOTICE_HOURS = 2;          // no bookings sooner than this\nconst MAX_ADVANCE_DAYS = 60;         // no bookings further out than this\nconst SLOT_MINUTES = 30;             // slots start on :00 or :30\nconst OPEN_DAYS = [1, 2, 3, 4, 5, 6]; // Luxon: Mon=1 ... Sun=7\nconst OPEN_HOUR = 9, CLOSE_HOUR = 18; // last slot must END by close\nconst DURATION_MIN = 60;             // set per service\nconst CLOSED_DATES = ['2026-12-24', '2026-12-25', '2026-12-30', '2026-12-31', '2027-01-01']; // verify with the clinic\n\nreturn $input.all().map(item => {\n  const now = DateTime.now().setZone(ZONE);\n  const start = DateTime.fromISO(item.json.start_iso, { zone: ZONE });\n  const end = start.plus({ minutes: DURATION_MIN });\n\n  let error = null;\n  if (!start.isValid) error = 'invalid_format';\n  else if (start < now.plus({ hours: MIN_NOTICE_HOURS })) error = 'too_soon_or_past';\n  else if (start > now.plus({ days: MAX_ADVANCE_DAYS })) error = 'too_far_ahead';\n  else if (!OPEN_DAYS.includes(start.weekday)) error = 'closed_day';\n  else if (CLOSED_DATES.includes(start.toISODate())) error = 'closed_date';\n  else if (start.hour < OPEN_HOUR || end > start.set({ hour: CLOSE_HOUR, minute: 0 })) error = 'outside_hours';\n  else if (start.minute % SLOT_MINUTES !== 0) error = 'bad_slot_alignment';\n\n  return { json: {\n    ...item.json,\n    valid: !error,\n    error,\n    start_iso: start.isValid ? start.toISO() : null,\n    end_iso: start.isValid ? end.toISO() : null,\n    display_time: start.isValid ? start.toFormat(\"cccc, LLL d, h:mm a\") : null\n  }};\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        -912
+      ],
+      "id": "8d955fc8-16b4-4d9a-9aac-b058e42466d6",
+      "name": "Check the time1"
+    },
+    {
+      "parameters": {
+        "content": "## Code check time \n",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -976
+      ],
+      "id": "d63903b1-34ab-41fc-a9df-1c8520c189f7",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "bagguard21@gmail.com",
+          "mode": "list",
+          "cachedResultName": "bagguard21@gmail.com"
+        },
+        "timeMin": "={{ $json.start_iso }}",
+        "timeMax": "={{ DateTime.fromISO($json.start_iso, { zone: 'Asia/Manila' }).plus({ hours: 1 }).toISO() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        -912
+      ],
+      "id": "786a3de9-d90b-44e1-a1c1-be44c526c065",
+      "name": "Get availability in a calendar1",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g5elMbNxip3TEtYn",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Check if date available\n\n",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        368,
+        -976
+      ],
+      "id": "4cc7da8b-b278-4822-8ce1-12461d02849a",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ee7c6c1a-a60d-47c4-a08f-99eed90244a9",
+              "leftValue": "={{ $json.available }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        816,
+        -912
+      ],
+      "id": "e2d08190-e6d5-4a75-917b-dc4cb2fc8042",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "content": "## If appointment available\n",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -976
+      ],
+      "id": "f4a8509a-321e-4b52-afe8-024595cb537a",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "## Append or Insert to The create_bookings Table",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        -1296
+      ],
+      "id": "5dd9f1a4-b120-4d7b-83cc-607c0e7e57bc",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "bagguard21@gmail.com",
+          "mode": "list",
+          "cachedResultName": "bagguard21@gmail.com"
+        },
+        "start": "={{ $('Check the time1').item.json.start_iso }}",
+        "end": "={{ DateTime.fromISO($('Check the time1').item.json.start_iso, { zone: 'Asia/Manila' }).plus({ hours: 1 }).toISO() }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ $('Check the time1').item.json.email.trim().toLowerCase() }}"
+          ],
+          "description": "={{ $('Check the time1').item.json.service }}",
+          "sendUpdates": "all",
+          "summary": "={{ $('Check the time1').item.json.name }}:{{ $('Check the time1').item.json.service }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        1216,
+        -1200
+      ],
+      "id": "ec4d7f2d-c9d5-4c38-bcd8-a348b96efb41",
+      "name": "Create an event1",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g5elMbNxip3TEtYn",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Create An Event or Add Appointment",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        -1296
+      ],
+      "id": "398ad922-60b8-4ac3-adc6-da5f3fbc7d96",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "PZtxHgDALa5mFRdR",
+          "mode": "list",
+          "cachedResultName": "create_booking",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/PZtxHgDALa5mFRdR"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "start_iso",
+              "keyValue": "={{ $('Check the time1').item.json.start_iso }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "booking_id": "={{ $json.id }}",
+            "start_iso": "={{ $json.start.dateTime }}",
+            "name": "={{ $('Check the time1').item.json.name }}",
+            "phone": "={{ $('Check the time1').item.json.phone }}",
+            "service": "={{ $('Check the time1').item.json.service }}",
+            "status": "confirmed",
+            "chat_id": "={{ $('Check the time1').item.json.chat_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "start_iso",
+              "displayName": "start_iso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reminded",
+              "displayName": "reminded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        -1200
+      ],
+      "id": "de47e80b-d63f-4e48-a36e-ef2622c7a4bd",
+      "name": "Upsert row(s)1"
+    },
+    {
+      "parameters": {
+        "content": "## Booked Response",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        -1296
+      ],
+      "id": "f5f331fd-a8c3-4037-904b-4796d91a387e",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "content": "## Set Invalid Response",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        -592
+      ],
+      "id": "e6bc7bd6-184e-4890-a47e-47177c5c06c4",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      ok: true,\n      status: \"approved\",\n      booking_id: $(\"Create an event1\").item.json.id,\n      message: \"Appointment approved by staff and added to the calendar.\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        -1200
+      ],
+      "id": "142cadad-1dbe-403d-b85c-5cebd200060c",
+      "name": "Booked Response1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, status: 'unavailable', message: 'That time slot is already taken.' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        -512
+      ],
+      "id": "5861f0ea-f5be-4025-af09-37bfe5e8bd69",
+      "name": "Not Booked Response"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ 'BD-' + $('Check the time1').item.json.chat_id + '-' + $('Check the time1').item.json.start_iso }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        816,
+        -1216
+      ],
+      "id": "4f0ca5ce-8d8f-4492-81f2-a0b0fbd329fe",
+      "name": "Remove Duplicates1"
+    },
+    {
+      "parameters": {
+        "content": "##  Remove Duplicates",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        688,
+        -1296
+      ],
+      "id": "bfc59e65-b16b-4a68-9e82-277ede7f5635",
+      "name": "Sticky Note17"
+    },
+    {
+      "parameters": {
+        "content": "## Check If Valid Date\n",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -976
+      ],
+      "id": "fa747ace-e409-4720-8bb4-c2480a0e7dca",
+      "name": "Sticky Note18"
+    },
+    {
+      "parameters": {
+        "content": "## Set Invalid Response",
+        "height": 240,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -576
+      ],
+      "id": "28805d82-96e9-4d39-9208-5c72e1491391",
+      "name": "Sticky Note19"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "chat_id": 9043644949,
+          "name": "Jo Marie Santos",
+          "phone": "09275320274",
+          "service": "Teeth cleaning",
+          "start_iso": "2026-12-20T11:00:00+08:10",
+          "email": "Joserizz143@gmail.com"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Check the time1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Time Valid": {
+      "main": [
+        [
+          {
+            "node": "Get availability in a calendar1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Time Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the time1": {
+      "main": [
+        [
+          {
+            "node": "Is Time Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not Booked Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event1": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Booked Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates1": {
+      "main": [
+        [
+          {
+            "node": "Create an event1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c9e586fa-a4b8-4fbe-996a-2cb46625687f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "jD6IyqnlMzSTalFb",
+  "tags": []
+}

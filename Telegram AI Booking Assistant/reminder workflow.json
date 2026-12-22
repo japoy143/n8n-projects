@@ -1,0 +1,360 @@
+{
+  "name": "Project 6.3 - Reminder workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d6341fac-aeaa-4d5d-8f1b-35bdc08af6ba",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## Trigger Every Hour\n",
+        "height": 256,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -96
+      ],
+      "id": "36cb43ea-4dfd-431d-b7ea-09b680d7658b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Data Table \n**Goal:** Get The all appointment for reminder \n\nOnly with those reminder:false",
+        "height": 256,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -96
+      ],
+      "id": "699db844-8d9a-455a-be53-e27f326753ae",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "PZtxHgDALa5mFRdR",
+          "mode": "list",
+          "cachedResultName": "create_booking",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/PZtxHgDALa5mFRdR"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "reminded",
+              "condition": "isFalse"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        16
+      ],
+      "id": "a434b356-4035-46bf-9d23-7f7f36d85a19",
+      "name": "bookings"
+    },
+    {
+      "parameters": {
+        "content": "## Telegram\n**Goal:** Send Reminder to Telegram using chat id\n",
+        "height": 256,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -96
+      ],
+      "id": "b1fb66fb-97de-4665-8ccc-9c68aa30ca29",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "=This is a friendly reminder that your appointment is scheduled for {{ DateTime.fromISO($json.start_iso).setZone('Asia/Manila').toFormat(\"cccc, dd LLLL yyyy 'at' hh:mm a\") }}. We look forward to seeing you!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        16
+      ],
+      "id": "b50ef511-33c6-4c9c-8dda-e865a60aeaf3",
+      "name": "Reminder",
+      "webhookId": "5c71c3cc-eb9c-490b-854b-39856edb4445",
+      "credentials": {
+        "telegramApi": {
+          "id": "vqoBMnbYTNrn77pi",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Remove By Chat ID",
+        "height": 256,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -96
+      ],
+      "id": "704c7ebd-7645-49ee-bea1-91d9ea1f2981",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "chat_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        608,
+        16
+      ],
+      "id": "dd1faf21-841b-4697-9a85-829dae3dfbc9",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "content": "## Update create bookings table\n**Goal:**  Update status reminder true\n",
+        "height": 256,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        -96
+      ],
+      "id": "a54eb84b-6b60-4da0-814d-13e9f978b6b1",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "PZtxHgDALa5mFRdR",
+          "mode": "list",
+          "cachedResultName": "create_booking",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/PZtxHgDALa5mFRdR"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('bookings').item.json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "reminded": true
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "start_iso",
+              "displayName": "start_iso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "reminded",
+              "displayName": "reminded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1216,
+        16
+      ],
+      "id": "81b5083e-8222-46cd-bf9b-86b719de6fa4",
+      "name": "bookings_update_status"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "bookings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "bookings": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reminder": {
+      "main": [
+        [
+          {
+            "node": "bookings_update_status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f3fca379-6848-48c7-8466-e854605e7b55",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "7cFYDCI5WiqZg4DL",
+  "tags": []
+}
