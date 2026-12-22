@@ -1,0 +1,723 @@
+{
+  "name": "Project 2.2 — Customer Feedback Intelligence with Jev",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Normalise Data\n\nThen added new field for \nreview_id={{ $execution.id.trim() }}\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        128,
+        0
+      ],
+      "id": "baa8a3f7-5a32-441e-89f8-c014a5426284",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP Request: HF sentiment\n\nUsing Hugging Face\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        128
+      ],
+      "id": "f10c77a8-a534-4599-b17f-9f5928068d93",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Code: normalise\n\n\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        128
+      ],
+      "id": "95478c04-f20f-41bd-b54b-e5a241a50a77",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1937546-e5e9-41fe-9e1f-cc91794a2a9f",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "c1988b4e-8dc1-492a-a3ae-bfd98dc57d6e",
+              "name": "rating",
+              "value": "={{ $json.rating }}",
+              "type": "string"
+            },
+            {
+              "id": "b415befd-28e1-46a9-b0dc-24f45122e321",
+              "name": "review_text",
+              "value": "={{ $json.review }}",
+              "type": "string"
+            },
+            {
+              "id": "32a9fa6f-bcd5-445a-8454-a0629e67a251",
+              "name": "review_id",
+              "value": "={{ $json.review_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        208,
+        128
+      ],
+      "id": "27c8cc75-6c28-4b3d-9492-95ff9047c424",
+      "name": "Prepare review"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nfunction get_result(body) {\n  const result = body?.answers?.reviews;\n\n  if (!result || !result.probabilities || !result.legend) {\n    return { label: \"invalid\", score: 0 };\n  }\n\n  const confidence = Number(result.confidence);\n\n  // Find the category with the highest probability\n  const probabilities = Object.entries(result.probabilities);\n\n  if (!probabilities.length) {\n    return { label: \"invalid\", score: 0 };\n  }\n\n  const [index, probability] = probabilities.reduce(\n    (best, current) =>\n      Number(current[1]) > Number(best[1]) ? current : best\n  );\n\n  const label = result.legend[index];\n  const probabilityScore = Number(probability);\n\n  if (label === undefined || !Number.isFinite(probabilityScore)) {\n    return { label: \"invalid\", score: 0 };\n  }\n\n  // Accept if confidence >= 0.6 OR probability > 0.5\n  if (confidence >= 0.6 || probabilityScore > 0.5) {\n    return {\n      label,\n      score: probabilityScore\n    };\n  }\n\n  return { label: \"invalid\", score: 0 };\n}\n\n// Get JEV results\nconst sentiments = get_result(\n  $('Jev Sentiment').item.json.body\n);\n\nconst topics = get_result(\n  $('Jev Topics').item.json.body\n);\n\n// Get original review data\nconst base = $('Prepare review').item.json;\n\n// Return combined result\nreturn {\n  json: {\n    ...base,\n    sentiment: String(sentiments.label).toLowerCase(),\n    sentiment_score: Number(sentiments.score.toFixed(3)),\n    topic: topics.label,\n    topic_score: Number(topics.score.toFixed(3)),\n    created_at: $now.toISO()\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        256
+      ],
+      "id": "9609b7b1-1ad1-4fd8-8507-efc4fab44616",
+      "name": "Normalise",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "content": "## Insert to Datable\n\n\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2208,
+        128
+      ],
+      "id": "f2c33bf7-2de7-4d6f-b764-3a14b5bec0d4",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "cM4pfhO6pKCcnVqG",
+          "mode": "list",
+          "cachedResultName": "feedback",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/cM4pfhO6pKCcnVqG"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "review_id",
+              "keyValue": "={{ $json.review_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "review_id": "={{ $json.review_id }}",
+            "text": "={{ $json.review_text }}",
+            "rating": "={{ $json.rating }}",
+            "sentiment": "={{ $json.sentiment }}",
+            "sentiment_score": "={{ $json.sentiment_score }}",
+            "topic": "={{ $json.topic }}",
+            "topic_score": "={{ $json.topic_score }}",
+            "user_name": "={{ $json.name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "review_id",
+              "displayName": "review_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sentiment",
+              "displayName": "sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sentiment_score",
+              "displayName": "sentiment_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic_score",
+              "displayName": "topic_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "user_name",
+              "displayName": "user_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2288,
+        256
+      ],
+      "id": "c757dbc5-f0ca-4a80-ad29-6826d15124ff",
+      "name": "Upsert row(s)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a011804b-4ac1-4441-8e82-a3fa83981418",
+              "leftValue": "={{ $json.sentiment }}",
+              "rightValue": "negative",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "7423d471-8227-47f3-9be7-67ac4e55a8f5",
+              "leftValue": "={{ $json.sentiment_score }}",
+              "rightValue": 0.9,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "f4f41c87-1610-4c27-9f81-2ba77aec4165",
+              "leftValue": "={{ $json.rating }}",
+              "rightValue": "=2",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1040,
+        -128
+      ],
+      "id": "8b4f2056-1b0b-4991-99f5-4f6074d42a03",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "content": "## Check Sentiment Ratings\n\n\n\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -256
+      ],
+      "id": "71c04835-6a6d-481e-ad3e-5778370a0eb5",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CQW6PTYG7",
+          "mode": "id"
+        },
+        "text": "=⚠️ Unhappy customer about\n{{ $('Upsert row(s)').item.json.topic }}:{{ $('Upsert row(s)').item.json.text }}\".",
+        "otherOptions": {
+          "sendAsUser": "rain"
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1360,
+        -144
+      ],
+      "id": "5ab6e58b-8fe4-46df-b3bd-05af6043780a",
+      "name": "Send a message",
+      "webhookId": "cbf90fb3-6439-4e22-91fc-ad93721809ec",
+      "credentials": {
+        "slackApi": {
+          "id": "kyn25W2jlAxYPKek",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Slack Notification For Urgent But Preferably, Telegram or Whatsapp\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -256
+      ],
+      "id": "9cf57118-3b6a-48a6-ae7f-871cab0af865",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        128
+      ],
+      "id": "8ea10695-f5c5-4a3f-8a3a-a32eaf496473",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1d4aTzxWQv13YYLACe-_PX-m4e-gl3NIxtzWgM1r02Lo",
+          "mode": "list",
+          "cachedResultName": "cafe_reviews_nanes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d4aTzxWQv13YYLACe-_PX-m4e-gl3NIxtzWgM1r02Lo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 246137061,
+          "mode": "list",
+          "cachedResultName": "cafe_reviews_nanes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d4aTzxWQv13YYLACe-_PX-m4e-gl3NIxtzWgM1r02Lo/edit#gid=246137061"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        128
+      ],
+      "id": "9dd5ccd6-3f45-42ae-ab55-49d07ff0f7ee",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OBkjHklZzDz116fb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Manual Trigger\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        0
+      ],
+      "id": "9e09cd76-7c15-48c9-8870-987c4f92da83",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Google Sheets\n\n**Goal:** Get the past reviews\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        0
+      ],
+      "id": "e2ea6017-c79a-4cac-99b9-0da9ebf28e53",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        560,
+        128
+      ],
+      "id": "81691f37-26aa-4d8b-99fb-d22ccaf82c26",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "content": "## Loop a list of reviews\n\n\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "e53f2469-ce9a-447a-acf3-0e2129da997a",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        256
+      ],
+      "id": "cb327ff3-6826-4922-9e53-18d6b588badc",
+      "name": "Wait",
+      "webhookId": "520dd4b5-8cfb-4eaf-b0b1-7a5202fb2b0d"
+    },
+    {
+      "parameters": {
+        "content": "## Wait For Rate Limits\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        128
+      ],
+      "id": "b0b823ae-6d37-4fb7-b474-7bdc2b78130e",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP Request: Jev topics\n\nUsing Jev\n\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        128
+      ],
+      "id": "ded32e26-c184-4b7e-b1b6-ed66532362b5",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.typesafe.ai/v1/systemone",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <jev api key>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"jev-latest\",\n  \"state\": \"{{ $('Loop Over Items').item.json.review_text }}\",\n  \"questions\": {\n    \"reviews\": {\n      \"type\": \"score\",\n      \"instructions\": \"Analyze the customer review and identify the category or categories that best match the customer's feedback. A review may belong to multiple categories if it discusses different aspects of the business. Only select categories that are explicitly mentioned or clearly implied in the review. Do not make assumptions. If the review does not match any category, do not assign an unrelated category.\",\n      \"criteria\":[\n        \"coffee quality\", \n        \"food\", \n        \"service speed\", \n        \"staff attitude\", \n        \"price\", \n        \"cleanliness\", \n        \"ambience\",\n        \"delivery\"\n      ]\n    }\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1360,
+        256
+      ],
+      "id": "a859477d-51c4-43c3-8dbc-21183ab8f159",
+      "name": "Jev Topics"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.typesafe.ai/v1/systemone",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <jev api key>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"jev-latest\",\n  \"state\": \"{{ $json.review_text }}\",\n  \"questions\": {\n    \"reviews\": {\n      \"type\": \"score\",\n      \"instructions\": \"Analyze the customer review and determine whether the overall sentiment is Positive or Negative. Consider the customer's experience, satisfaction, and feedback. Classify it as Positive if the customer expresses satisfaction or praises the business. Classify it as Negative if the customer expresses dissatisfaction, complaints, or a poor experience.\",\n      \"criteria\":[\n        \"Positive\", \n        \"Negative\"\n      ]\n    }\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        272
+      ],
+      "id": "29c3be76-908f-463a-b61a-d5d03eb50ff0",
+      "name": "Jev Sentiment"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Prepare review": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Prepare review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Jev Sentiment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Normalise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jev Sentiment": {
+      "main": [
+        [
+          {
+            "node": "Jev Topics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jev Topics": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "567dd970-cec6-46b0-aa7b-da1fe2c61396",
+  "meta": {
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "sLvH7eWUCzAvu98j",
+  "tags": []
+}

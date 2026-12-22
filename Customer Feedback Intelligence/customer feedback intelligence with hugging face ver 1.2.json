@@ -1,0 +1,730 @@
+{
+  "name": "Project 2.2 — Customer Feedback Intelligence with Hugging Face",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Normalise Data\n\nThen added new field for \nreview_id={{ $execution.id.trim() }}\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1440,
+        -112
+      ],
+      "id": "b5387a5e-7ddb-43af-b8b3-22829c51f42a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP Request: HF sentiment\n\nUsing Hugging Face\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        16
+      ],
+      "id": "05e72ce6-ca91-41a6-887d-7a448ff71a7e",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP Request: HF zero-shot topics\n\nUsing Hugging Face\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        16
+      ],
+      "id": "fc5656fe-73cb-45b7-abea-89e5f602d118",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Code: normalise\n\n\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        336,
+        16
+      ],
+      "id": "552b8079-bc3d-417c-a21b-6fe359803bc3",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/hf-inference/models/distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <hf key>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"inputs\":\"{{ $json.review_text }}\"\n} ",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -528,
+        144
+      ],
+      "id": "265ab017-9adf-45e3-bbfd-91561830ea3b",
+      "name": "HF sentiment"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <hf key>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"inputs\": \"{{ $('Loop Over Items').item.json.review_text }}\",\n  \"parameters\": {\n    \"candidate_labels\": [\"coffee quality\", \"food\", \"service speed\", \"staff attitude\", \"price\", \"cleanliness\", \"ambience\",\n\"delivery\"]\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -224,
+        144
+      ],
+      "id": "fdfd86a8-ff18-4ec2-a346-06cad7058656",
+      "name": "HF topics"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1937546-e5e9-41fe-9e1f-cc91794a2a9f",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "c1988b4e-8dc1-492a-a3ae-bfd98dc57d6e",
+              "name": "rating",
+              "value": "={{ $json.rating }}",
+              "type": "string"
+            },
+            {
+              "id": "b415befd-28e1-46a9-b0dc-24f45122e321",
+              "name": "review_text",
+              "value": "={{ $json.review }}",
+              "type": "string"
+            },
+            {
+              "id": "32a9fa6f-bcd5-445a-8454-a0629e67a251",
+              "name": "review_id",
+              "value": "={{ $json.review_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1360,
+        16
+      ],
+      "id": "5e9e4947-c1bf-490c-a712-cb234eb8a6ea",
+      "name": "Prepare review"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Run Once for Each Item — returns the top label from any common HF response shape\nfunction top(body) {\nlet raw_data = body;\nif (Array.isArray(raw_data) && Array.isArray(raw_data[0])) raw_data = raw_data[0]; // [[{label,score}]]\nif (Array.isArray(raw_data)) return [...raw_data].sort((a, b) => b.score - a.score)[0]; // [{label,score}]\nif (raw_data && raw_data.labels) return { label: raw_data.labels[0], score: raw_data.scores[0] }; // {labels,scores}\nreturn { label: 'unknown', score: 0 };\n}\nconst sentiments = top($('HF sentiment').first().json.body);\nconst topics = top($('HF topics').first().json.body);\nconst base = $('Prepare review').item.json;\nreturn { json: { ...base,\nsentiment: String(sentiments.label).toLowerCase(), sentiment_score: +sentiments.score.toFixed(3),\ntopic: topics.label, topic_score: +topics.score.toFixed(3), created_at: $now.toISO() } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        144
+      ],
+      "id": "81ee6411-daa6-4969-9e1a-c59b5daebe26",
+      "name": "Normalise",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "content": "## Insert to Datable\n\n\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        16
+      ],
+      "id": "66bcf299-ba57-4509-af80-9e8df45afdc0",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "cM4pfhO6pKCcnVqG",
+          "mode": "list",
+          "cachedResultName": "feedback",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/cM4pfhO6pKCcnVqG"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "review_id",
+              "keyValue": "={{ $json.review_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "review_id": "={{ $json.review_id }}",
+            "text": "={{ $json.review_text }}",
+            "rating": "={{ $json.rating }}",
+            "sentiment": "={{ $json.sentiment }}",
+            "sentiment_score": "={{ $json.sentiment_score }}",
+            "topic": "={{ $json.topic }}",
+            "topic_score": "={{ $json.topic_score }}",
+            "user_name": "={{ $json.name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "review_id",
+              "displayName": "review_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sentiment",
+              "displayName": "sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sentiment_score",
+              "displayName": "sentiment_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic_score",
+              "displayName": "topic_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "user_name",
+              "displayName": "user_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        144
+      ],
+      "id": "a722ef69-f502-4b1d-942d-60a6293fbdb4",
+      "name": "Upsert row(s)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a011804b-4ac1-4441-8e82-a3fa83981418",
+              "leftValue": "={{ $json.sentiment }}",
+              "rightValue": "negative",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "7423d471-8227-47f3-9be7-67ac4e55a8f5",
+              "leftValue": "={{ $json.sentiment_score }}",
+              "rightValue": 0.9,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "f4f41c87-1610-4c27-9f81-2ba77aec4165",
+              "leftValue": "={{ $json.rating }}",
+              "rightValue": "=2",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -528,
+        -240
+      ],
+      "id": "c73f9bec-d70d-4cde-bbd2-87e0a5db77e4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "content": "## Check Sentiment Ratings\n\n\n\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -368
+      ],
+      "id": "63c1d062-104d-47b1-9c4b-899f49077fe9",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CQW6PTYG7",
+          "mode": "id"
+        },
+        "text": "=⚠️ Unhappy customer about\n{{ $('Upsert row(s)').item.json.topic }}:{{ $('Upsert row(s)').item.json.text }}\".",
+        "otherOptions": {
+          "sendAsUser": "rain"
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        -208,
+        -256
+      ],
+      "id": "ebc8cf93-9d7c-42a8-ac66-3f351024d0cd",
+      "name": "Send a message",
+      "webhookId": "34d1dab4-2b1e-4101-9f7a-76cd809ff1b2",
+      "credentials": {
+        "slackApi": {
+          "id": "kyn25W2jlAxYPKek",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Slack Notification For Urgent But Preferably, Telegram or Whatsapp\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        -368
+      ],
+      "id": "ca174e3d-2e36-4381-b5c9-7019296bbdf0",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2032,
+        16
+      ],
+      "id": "d12c43e5-ac75-4644-ba94-a4e7915a10be",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1d4aTzxWQv13YYLACe-_PX-m4e-gl3NIxtzWgM1r02Lo",
+          "mode": "list",
+          "cachedResultName": "cafe_reviews_nanes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d4aTzxWQv13YYLACe-_PX-m4e-gl3NIxtzWgM1r02Lo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 246137061,
+          "mode": "list",
+          "cachedResultName": "cafe_reviews_nanes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d4aTzxWQv13YYLACe-_PX-m4e-gl3NIxtzWgM1r02Lo/edit#gid=246137061"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1696,
+        16
+      ],
+      "id": "a19f0942-f283-4431-a632-e3b8cb2159e3",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OBkjHklZzDz116fb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Manual Trigger\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2112,
+        -112
+      ],
+      "id": "67a4da88-e83c-4e5a-b7e0-ad491d3dc0d8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Google Sheets\n\n**Goal:** Get the past reviews\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1776,
+        -112
+      ],
+      "id": "a38edbd2-d338-4042-a7ac-696c326294e1",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1008,
+        16
+      ],
+      "id": "776d7b3d-f4dd-4520-ab40-079565f8fbc3",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "content": "## Loop a list of reviews\n\n\n\n\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1088,
+        -112
+      ],
+      "id": "bd9d29cd-f69f-4f4b-9a72-959c3781d0f7",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        144
+      ],
+      "id": "e5b1b8d8-1560-4ea8-8fe9-50276f715ece",
+      "name": "Wait",
+      "webhookId": "ffdd1aa8-f41f-450a-ab07-e9f7a576d530"
+    },
+    {
+      "parameters": {
+        "content": "## Wait For Rate Limits\n",
+        "height": 336,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        16
+      ],
+      "id": "65ef4a4c-a7d3-4595-885a-6342c0b4d3d0",
+      "name": "Sticky Note10"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HF sentiment": {
+      "main": [
+        [
+          {
+            "node": "HF topics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HF topics": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare review": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Prepare review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HF sentiment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Normalise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5e49ceca-d50c-4ed7-a672-c6bf59015b92",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "LGYsk2JqnnwAfAnV",
+  "tags": []
+}
