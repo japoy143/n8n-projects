@@ -1,0 +1,706 @@
+{
+  "name": "Project 4 - Approve and Reject",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c58cbf92-f48e-4207-9217-a503263a0a45",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "056eb3ac-a9a2-4b14-ac0c-4944ae23e1cd",
+      "name": "Webhook",
+      "webhookId": "c58cbf92-f48e-4207-9217-a503263a0a45"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OXEY8xGsSMY7W31vnu72XBqKvyOGP-JUBfXQR5ueKE8",
+          "mode": "list",
+          "cachedResultName": "ledger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OXEY8xGsSMY7W31vnu72XBqKvyOGP-JUBfXQR5ueKE8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1299710357,
+          "mode": "list",
+          "cachedResultName": "Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OXEY8xGsSMY7W31vnu72XBqKvyOGP-JUBfXQR5ueKE8/edit#gid=1299710357"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "invoice_number",
+              "lookupValue": "={{ $json.invoice_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        0
+      ],
+      "id": "5d603fa8-cc69-497a-86d8-756686d54d6e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OBkjHklZzDz116fb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Edit Fields').item.json.status }}",
+                    "rightValue": "approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6482ae4f-342d-4d1c-a384-b6139ea93c3b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "approve"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e84197a0-67a4-41f6-99cc-4cb592f66e7d",
+                    "leftValue": "={{ $('Edit Fields').item.json.status }}",
+                    "rightValue": "rejected",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "rejected"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        752,
+        0
+      ],
+      "id": "55357687-5de7-4713-8040-ed5002576c89",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1OXEY8xGsSMY7W31vnu72XBqKvyOGP-JUBfXQR5ueKE8",
+          "mode": "list",
+          "cachedResultName": "ledger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OXEY8xGsSMY7W31vnu72XBqKvyOGP-JUBfXQR5ueKE8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Approved",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OXEY8xGsSMY7W31vnu72XBqKvyOGP-JUBfXQR5ueKE8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "vendor_name": "={{ $json.vendor_name }}",
+            "invoice_number": "={{ $json.invoice_number }}",
+            "invoice_date": "={{ $json.invoice_date }}",
+            "due_date": "={{ $json.due_date }}",
+            "currency": "={{ $json.currency }}",
+            "subtotal": "={{ $json.subtotal }}",
+            "tax": "={{ $json.tax }}",
+            "total": "={{ $json.total }}"
+          },
+          "matchingColumns": [
+            "invoice_number"
+          ],
+          "schema": [
+            {
+              "id": "vendor_name",
+              "displayName": "vendor_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tax",
+              "displayName": "tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        -112
+      ],
+      "id": "a4877c79-f24c-40ce-9c88-6d29099689d1",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OBkjHklZzDz116fb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b7fd8bad-44c2-4c29-9e02-7312930237ac",
+              "name": "invoice_number",
+              "value": "={{ JSON.parse($json.body.payload).actions[0].value.split('|')[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "bb0b6354-a78e-4977-87a2-6e29803c3e77",
+              "name": "status",
+              "value": "={{ JSON.parse($json.body.payload).actions[0].action_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ad8b6b0b-3c51-4b3d-ad14-6e2d966486d8",
+              "name": "=user",
+              "value": "={{ JSON.parse($json.body.payload).user.id }}",
+              "type": "string"
+            },
+            {
+              "id": "0bc7750e-31bd-42c8-9fe7-4f4e7cdcab1a",
+              "name": "response_url",
+              "value": "={{ JSON.parse($json.body.payload).response_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        176,
+        0
+      ],
+      "id": "0d6491ba-1413-466c-a005-0d1ff4db01c7",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1OXEY8xGsSMY7W31vnu72XBqKvyOGP-JUBfXQR5ueKE8",
+          "mode": "list",
+          "cachedResultName": "ledger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OXEY8xGsSMY7W31vnu72XBqKvyOGP-JUBfXQR5ueKE8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1299710357,
+          "mode": "list",
+          "cachedResultName": "Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OXEY8xGsSMY7W31vnu72XBqKvyOGP-JUBfXQR5ueKE8/edit#gid=1299710357"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_number": "={{ $json.invoice_number }}",
+            "status": "={{ $('Edit Fields').item.json.status.toTitleCase() }}"
+          },
+          "matchingColumns": [
+            "invoice_number"
+          ],
+          "schema": [
+            {
+              "id": "vendor_name",
+              "displayName": "vendor_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "tax",
+              "displayName": "tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1104,
+        224
+      ],
+      "id": "74a1e9ee-524d-4782-a1ca-6aa5931d3a6d",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OBkjHklZzDz116fb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Google Drive\n\n**Goal:** Move File to Review Folder\n\n\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        -208
+      ],
+      "id": "36e236ff-e69f-4dc3-8288-7d6d94453b3f",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Get row(s) in sheet').item.json.file_id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1Ht0-koXrtHkm84G73xvGJk64OYbqPSRi",
+          "mode": "list",
+          "cachedResultName": "Approved",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Ht0-koXrtHkm84G73xvGJk64OYbqPSRi"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1792,
+        -96
+      ],
+      "id": "e4c17775-0eb2-4f8c-a583-b890bd24f90e",
+      "name": "Move file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "IaT9aOJrxzYdrEfY",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Webhook Url \n\nSet in the slack interactivity response url by turning off the socket mode then set this webhook url\n\n\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        -112
+      ],
+      "id": "edcc7a67-9799-41ed-907c-66688389b1ca",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Edit Fields\n\nFormat Data\n\n\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        96,
+        -112
+      ],
+      "id": "ac3f4038-a663-4edb-a7d5-31481a6c9815",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Google Sheets\n\nGet Data by invoice number\n\n\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -112
+      ],
+      "id": "3ea91f18-da6f-45b0-bd8c-1cb92ddc1aa6",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Check If Approved\n\n\n\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        688,
+        -112
+      ],
+      "id": "f37a64eb-0963-44e4-99fc-759b179fea44",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Upsert to Approved Google sheet\n\n\n\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        -208
+      ],
+      "id": "ca588667-6751-4c6a-8708-945450d4d59c",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Update status in review as rejected\n\n\n\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        128
+      ],
+      "id": "e8f3658f-0a3b-401f-8960-b9c2c84a2931",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP request to post response in slack\n\n\n\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        -208
+      ],
+      "id": "8ace1199-1a88-4fe9-8604-c40fdd8f24f1",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Edit Fields').item.json.response_url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replace_original\": true,\n  \"text\": \"Invoice {{ $('Edit Fields').item.json.invoice_number }} {{ $('Edit Fields').item.json.status === 'approve' ? 'approved' : 'rejected' }} by <@{{ $('Edit Fields').item.json.user }}>\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1408,
+        -112
+      ],
+      "id": "d13d877d-ea0d-41af-bc27-53c96e7806e9",
+      "name": "Respond to slack response url"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to slack response url",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to slack response url": {
+      "main": [
+        [
+          {
+            "node": "Move file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cfec4ce6-bfed-4c2d-a20c-40209c662603",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "MM0hQ6Ob3VvEKeO7",
+  "tags": []
+}
