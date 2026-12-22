@@ -2,9 +2,9 @@
 
 Three n8n workflows for the Harborline Cowork support assistant. The system loads handbook files into a Postgres vector store, answers questions from that store in a web chat, and opens a support ticket when a question needs a staff member.
 
-- **Project 5.1 - Ask the Handbook RAG Support Bot** is the ingestion workflow. It watches a Google Drive folder, downloads new files, deletes old vector rows for the same file, and inserts the new chunks into the Postgres PGVector store.
-- **Project 5.2 - Ask the Handbook RAG Support Bot** is the chat workflow. It checks each message with Guardrails, sends grounded questions to an AI agent that uses the vector store as `kb_search`, and routes replies based on the `[HUMAN]` and `[HAS_EMAIL]` markers.
-- **Project 5.3 - Create support ticket** is called by 5.2 when a ticket is needed and an email is present. It upserts a row into the `support_tickets` data table and sends a Gmail message to an admin address.
+- **Project 5.1 - Ask the Handbook RAG Support Bot(workflow)** is the ingestion workflow. It watches a Google Drive folder, downloads new files, deletes old vector rows for the same file, and inserts the new chunks into the Postgres PGVector store.
+- **Project 5.2 - Ask the Handbook RAG Support Bot(on chat handbook ...)** is the chat workflow. It checks each message with Guardrails, sends grounded questions to an AI agent that uses the vector store as `kb_search`, and routes replies based on the `[HUMAN]` and `[HAS_EMAIL]` markers.
+- **Project 5.3 - Create support ticket(create support ticket)** is called by 5.2 when a ticket is needed and an email is present. It upserts a row into the `support_tickets` data table and sends a Gmail message to an admin address.
 
 ## Workflows
 
