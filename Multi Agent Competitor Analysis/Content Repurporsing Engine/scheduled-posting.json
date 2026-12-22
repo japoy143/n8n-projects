@@ -1,0 +1,307 @@
+{
+  "name": "Project 7.2 - Scheduled Posting",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Check Every 15 Minutes For Scheduled Post\n",
+        "height": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -128
+      ],
+      "id": "27c2f49e-7226-48ef-8724-2682456d5cad",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        16
+      ],
+      "id": "92d30aa3-c82b-4494-b305-a20ae3ea6a2d",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## Scheduled Content Data Table\n",
+        "height": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -128
+      ],
+      "id": "9c990052-e63c-446a-905c-bf0adce5e1ba",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "rNhV2Clmk3bF5yLi",
+          "mode": "list",
+          "cachedResultName": "content_queue",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/rNhV2Clmk3bF5yLi"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        16
+      ],
+      "id": "cdf2f59e-cd61-465b-93ec-e535422c9656",
+      "name": "scheduled content"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const inputTime = $json.scheduled_date;\n\nconst target = new Date(inputTime).getTime();\nconst now = Date.now();\n\nconst fiveMinutes = 5 * 60 * 1000;\n\nconst isValid = Math.abs(target - now) <= fiveMinutes;\n\nreturn {\n  json: {\n     ...$json,\n    scheduled_date: inputTime,\n    isValid,\n    message: isValid\n      ? \"Time is within the 5-minute window.\"\n      : \"Time is outside the 5-minute window.\"\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        16
+      ],
+      "id": "80122a35-b86d-4a4c-99f7-d71ab48d3af2",
+      "name": "Check If Time Within 5 Minutes"
+    },
+    {
+      "parameters": {
+        "content": "## Check Time\n**Goal:** To Check time if within the 5 minutes window\n",
+        "height": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -128
+      ],
+      "id": "bfda3442-fc00-4576-bffb-f6f077712443",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Check Time\n**Goal:** To Check time if within the 5 minutes window\n\nfield to check isValid\n",
+        "height": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        752,
+        -128
+      ],
+      "id": "cdaae4bb-1ec3-40dd-976d-b3370e0cb0b5",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f2664559-d65f-4677-9b00-158afeb26584",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        16
+      ],
+      "id": "a8f9ab05-2f24-4a19-939e-43058aafb3db",
+      "name": "Check Time"
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        -416
+      ],
+      "id": "f8f06368-7c9f-4426-8659-96636c6aff73",
+      "name": "Create a post"
+    },
+    {
+      "parameters": {
+        "content": "## Linkedin Post\n",
+        "height": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -544
+      ],
+      "id": "e5dcd6cf-f6d8-49b4-a3bd-c692f150abf3",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Facebook Post\n",
+        "height": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -192
+      ],
+      "id": "7033e1e5-9fa6-448d-b324-7951d4fa97c7",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1408,
+        -96
+      ],
+      "id": "6f92f6ef-da2a-4038-865c-1c967f859337",
+      "name": "Facebook API"
+    },
+    {
+      "parameters": {
+        "content": "## Instagram Post\n",
+        "height": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        176
+      ],
+      "id": "4999c098-0335-4d05-a8f6-e1155a80cd8c",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1408,
+        272
+      ],
+      "id": "71197eba-5af5-4777-b0b6-c330f6a378fb",
+      "name": "Instagram API"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "scheduled content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "scheduled content": {
+      "main": [
+        [
+          {
+            "node": "Check If Time Within 5 Minutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Time Within 5 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Check Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Time": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Facebook API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Instagram API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "35e777e7-2315-414a-a0a3-2c771bcb35a1",
+  "meta": {
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "6q1NGTXENdWsPlJi",
+  "tags": []
+}
