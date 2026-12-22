@@ -1,6 +1,6 @@
 # AI Email Triage & Draft Assistant
 
-Project 1 is an n8n workflow that watches unread Gmail messages, classifies each message, creates a reply draft when the message needs one, adds a label, records the triage result in the `triage_log` data table, and sends a Slack alert for urgent messages.
+This project is an n8n workflow that watches unread Gmail messages, classifies each message, creates a reply draft when the message needs one, adds a label, records the triage result in the `triage_log` data table, and sends a Slack alert for urgent messages.
 
 ## Workflow
 
