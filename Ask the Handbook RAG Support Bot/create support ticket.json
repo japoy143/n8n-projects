@@ -1,0 +1,205 @@
+{
+  "name": "Project 5.3 - Create support ticket",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "email"
+            },
+            {
+              "name": "summary"
+            },
+            {
+              "name": "transcript"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [0, 0],
+      "id": "b4262127-fed5-40ef-b78f-5bada305c710",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "content": "## Trigger For Clients Need Staff Assistant\n",
+        "height": 288,
+        "width": 336,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-128, -112],
+      "id": "4d4b0682-2ad2-4989-9df8-afbddf6f1409",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "JAJuglpaqKrXxTIh",
+          "mode": "list",
+          "cachedResultName": "support_tickets",
+          "cachedResultUrl": "/projects/rWlYffUNE6g1AHku/datatables/JAJuglpaqKrXxTIh"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "description",
+              "keyValue": "={{ $json.summary }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email }}",
+            "summary": "={{ $json.summary }}",
+            "transcript": "={{ $json.transcript }}",
+            "description": "The user ask for a staff or the automation cant answer the question"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "transcript",
+              "displayName": "transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [352, 0],
+      "id": "e3254990-5626-4358-8a16-d679f73645e3",
+      "name": "Upsert row(s)"
+    },
+    {
+      "parameters": {
+        "content": "## Upsert Data\n\nfields: email, summary,transcript and description",
+        "height": 288,
+        "width": 336,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [240, -112],
+      "id": "12e6453b-8686-4455-8583-6fb615f3088f",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "Client ask for human assistant",
+        "emailType": "text",
+        "message": "=Hi Admin,\nA client needs assistant\n\nClient email:  {{ $('When Executed by Another Workflow').item.json.email }}\n\nClient question summary:{{ $('When Executed by Another Workflow').item.json.summary }}\n\ntranscript:{{ $('When Executed by Another Workflow').item.json.transcript }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [720, -16],
+      "id": "9d898820-e069-42a5-9a12-e7dedd362e63",
+      "name": "Send a message",
+      "webhookId": "838140e9-4b65-48d0-a6d7-2cb32e1601bc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4hubFdNsaV1Iiyyc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Gmail Send \n\nSend email to admin or staff that is assigned",
+        "height": 288,
+        "width": 336,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [608, -112],
+      "id": "39491457-d952-4408-8c93-cb3c293f9f93",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "82159951-7131-4c54-9087-40bda2534cbc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "R0UGIkP42jJIY3tR",
+  "tags": []
+}

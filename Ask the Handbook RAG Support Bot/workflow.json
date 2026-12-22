@@ -1,0 +1,830 @@
+{
+  "name": "Project 5.1 — Ask the Handbook RAG Support Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1wnbQPKPmWm8BhG-F3C3nYP0JFxfFEPRm",
+          "mode": "list",
+          "cachedResultName": "Rag Support Bot Documents",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1wnbQPKPmWm8BhG-F3C3nYP0JFxfFEPRm"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        0
+      ],
+      "id": "8d9173de-5f81-4a4c-b86e-eec9eccb0795",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "IaT9aOJrxzYdrEfY",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Google Drive Trigger\n**Goal:** Listen to the invoices to be downloaded",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -96
+      ],
+      "id": "fa119f9b-3028-4d5d-9ce4-622d97207140",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -16,
+        32
+      ],
+      "id": "445351b0-7b27-4ae1-8cb4-fcd0be89d3f6",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "IaT9aOJrxzYdrEfY",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Google Drive Download File Created\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -96
+      ],
+      "id": "07593f74-ed89-4e30-bcd2-454e1adb5a1c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM n8n_vectors\nWHERE metadata->>'source' = $1;",
+        "options": {
+          "queryReplacement": "={{ [$json.id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        624,
+        32
+      ],
+      "id": "561ed548-69d5-482e-b506-850a8cdcde52",
+      "name": "Remove Duplicates By File ID",
+      "credentials": {
+        "postgres": {
+          "id": "3RBGRGwJgmtq4x89",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Postgress Delete\n\nPostgress running on docker \n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -96
+      ],
+      "id": "a7afe01c-abab-432b-8b06-ebbbd0fbcc8d",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.4,
+      "position": [
+        1280,
+        16
+      ],
+      "id": "3c56d002-5079-4f81-90f3-aae93de49541",
+      "name": "Postgres PGVector Store",
+      "credentials": {
+        "postgres": {
+          "id": "3RBGRGwJgmtq4x89",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Postgress Insert Document Vector\n\n \n\n",
+        "height": 288,
+        "width": 400,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        -96
+      ],
+      "id": "22096acc-4274-4ec9-8fa2-7f0586550adb",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## HF Embeddings\n\n \n\n",
+        "height": 224,
+        "width": 192,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        224
+      ],
+      "id": "1d677c55-2e68-472d-88dd-ddfaafba964f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "modelName": "sentence-transformers/all-MiniLM-L6-v2",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        304
+      ],
+      "id": "4a5907c0-f87e-472d-a6f4-949ef77ad262",
+      "name": "Sentence Transformers",
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "TA5lPIRGywuNPDhI",
+          "name": "Hugging Face account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $('Return Downloaded File').item.json.id }}"
+              },
+              {
+                "name": "title",
+                "value": "={{ $('Return Downloaded File').item.json.name }}"
+              },
+              {
+                "name": "updated_at",
+                "value": "={{$now}}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        304
+      ],
+      "id": "f7bf371e-683f-47c3-bb14-ca448cb29472",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "content": "## Default\n\n \n\n",
+        "height": 224,
+        "width": 192,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        224
+      ],
+      "id": "3757d1ad-b76a-4197-b101-c52010f81c72",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Return File\n\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -96
+      ],
+      "id": "6e446ae4-4089-4986-8655-8b7bfd77276a",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\n\n\nreturn $('Download file').all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        16
+      ],
+      "id": "381bc38e-bb97-4410-8b06-edb90e713b5f",
+      "name": "Return Downloaded File"
+    },
+    {
+      "parameters": {
+        "content": "## Wait 1 Second\n\n",
+        "height": 288,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -96
+      ],
+      "id": "d8e11bb9-ba0d-4b35-b952-91ae0a45916d",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        32
+      ],
+      "id": "2bea23ef-717a-4e84-afea-265a7f4e2ba7",
+      "name": "Wait 1 Second",
+      "webhookId": "e52a25df-0f9b-4b29-aded-6c6f985053bd"
+    }
+  ],
+  "pinData": {
+    "Return Downloaded File": [
+      {
+        "json": {
+          "kind": "drive#file",
+          "fileExtension": "pdf",
+          "copyRequiresWriterPermission": false,
+          "md5Checksum": "377e955754a4381f45c5c02cf3d41c01",
+          "writersCanShare": true,
+          "viewedByMe": true,
+          "mimeType": "application/pdf",
+          "parents": [
+            "1wnbQPKPmWm8BhG-F3C3nYP0JFxfFEPRm"
+          ],
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBPtvPuYlMEGK59jDLVAWGl9fVAJV_8Vzyjo37itTvpe-AUOTLkPS6-h70W7pwu_3SARJrDpvR6gF_75zO8sPkTQ5Hh7KK82LHzGZvy2ucuTZ6EGyQ=s220",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/pdf",
+          "shared": false,
+          "lastModifyingUser": {
+            "displayName": "rain lesondato",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "10674486841454185284",
+            "emailAddress": "bagguard21@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKsowiwnA7JP49TIZyPPcFZBJCC7PNtcyKSuZlkhC1sPvhdlg=s64"
+          },
+          "owners": [
+            {
+              "displayName": "rain lesondato",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "10674486841454185284",
+              "emailAddress": "bagguard21@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKsowiwnA7JP49TIZyPPcFZBJCC7PNtcyKSuZlkhC1sPvhdlg=s64"
+            }
+          ],
+          "headRevisionId": "0B-SzCMsBEFwrUGVYdUZxRVc3bWY4SmJ5WTRKVjgyRGI2cTlVPQ",
+          "webViewLink": "https://drive.google.com/file/d/1GIWBEiiepjMvLRu5fzSGdcn0fyW41R6B/view?usp=drivesdk",
+          "webContentLink": "https://drive.google.com/uc?id=1GIWBEiiepjMvLRu5fzSGdcn0fyW41R6B&export=download",
+          "size": "21354",
+          "viewersCanCopyContent": true,
+          "permissions": [
+            {
+              "id": "10674486841454185284",
+              "displayName": "rain lesondato",
+              "type": "user",
+              "kind": "drive#permission",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKsowiwnA7JP49TIZyPPcFZBJCC7PNtcyKSuZlkhC1sPvhdlg=s64",
+              "emailAddress": "bagguard21@gmail.com",
+              "role": "owner",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "hasThumbnail": true,
+          "spaces": [
+            "drive"
+          ],
+          "id": "1GIWBEiiepjMvLRu5fzSGdcn0fyW41R6B",
+          "name": "Harborline_Member_Handbook.pdf",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "createdTime": "2026-12-14T12:23:57.932Z",
+          "modifiedTime": "2026-12-14T11:46:47.384Z",
+          "modifiedByMeTime": "2026-12-14T11:46:47.384Z",
+          "viewedByMeTime": "2026-12-14T12:23:57.932Z",
+          "quotaBytesUsed": "21354",
+          "version": "3",
+          "originalFilename": "Harborline_Member_Handbook.pdf",
+          "ownedByMe": true,
+          "fullFileExtension": "pdf",
+          "isAppAuthorized": false,
+          "capabilities": {
+            "canChangeViewersCanCopyContent": true,
+            "canEdit": true,
+            "canCopy": true,
+            "canComment": true,
+            "canAddChildren": false,
+            "canDelete": true,
+            "canDownload": true,
+            "canListChildren": false,
+            "canRemoveChildren": false,
+            "canRename": true,
+            "canTrash": true,
+            "canReadRevisions": true,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canMoveItemIntoTeamDrive": true,
+            "canUntrash": true,
+            "canModifyContent": true,
+            "canMoveItemOutOfDrive": true,
+            "canAddMyDriveParent": false,
+            "canRemoveMyDriveParent": true,
+            "canMoveItemWithinDrive": true,
+            "canShare": true,
+            "canMoveChildrenWithinDrive": false,
+            "canModifyContentRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canAcceptOwnership": false,
+            "canReadLabels": false,
+            "canModifyLabels": false,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canRemoveContentRestriction": false,
+            "canDisableInheritedPermissions": false,
+            "canEnableInheritedPermissions": true,
+            "canChangeItemDownloadRestriction": true,
+            "canStartApproval": false,
+            "canAccessViaGenAi": true
+          },
+          "thumbnailVersion": "1",
+          "modifiedByMe": true,
+          "permissionIds": [
+            "10674486841454185284"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "sha1Checksum": "9fda027fd78e045ad73bf617cef11f863bec50e9",
+          "sha256Checksum": "b4fa1dcf4cbbf81dd5f8c1867148ba74cebb3e38ffabedb9c73ee19f82c7a06f",
+          "inheritedPermissionsDisabled": false,
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "clientEncryptionDetails": {
+            "decryptionMetadata": {
+              "wrappedKey": "",
+              "kaclsId": "0",
+              "aes256GcmChunkSize": "unset",
+              "keyFormat": "unsetKeyFormat",
+              "encryptionResourceKeyHash": ""
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "kind": "drive#file",
+          "fileExtension": "pdf",
+          "copyRequiresWriterPermission": false,
+          "md5Checksum": "0132cfb4ce35e235e072c5db5fcebb51",
+          "writersCanShare": true,
+          "viewedByMe": true,
+          "mimeType": "application/pdf",
+          "parents": [
+            "1wnbQPKPmWm8BhG-F3C3nYP0JFxfFEPRm"
+          ],
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBMjKi5ivhGtltZn2ofCTDFsIERP1cUTRLJPeJmUkWhBqMfgKU3LrmaZrz70B2T8zreRlsmeaM2T_UBNwKsoEd8l8irb71Bm6FaTfi4fCCrg-0gbWA=s220",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/pdf",
+          "shared": false,
+          "lastModifyingUser": {
+            "displayName": "rain lesondato",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "10674486841454185284",
+            "emailAddress": "bagguard21@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKsowiwnA7JP49TIZyPPcFZBJCC7PNtcyKSuZlkhC1sPvhdlg=s64"
+          },
+          "owners": [
+            {
+              "displayName": "rain lesondato",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "10674486841454185284",
+              "emailAddress": "bagguard21@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKsowiwnA7JP49TIZyPPcFZBJCC7PNtcyKSuZlkhC1sPvhdlg=s64"
+            }
+          ],
+          "headRevisionId": "0B-SzCMsBEFwrSHNCQ3dUeTV2UDZRQzFia0ZaR09yQ0lFWVBZPQ",
+          "webViewLink": "https://drive.google.com/file/d/1YkeCcqhaWZTk70_CBCaVLQ5xbG5IyFzR/view?usp=drivesdk",
+          "webContentLink": "https://drive.google.com/uc?id=1YkeCcqhaWZTk70_CBCaVLQ5xbG5IyFzR&export=download",
+          "size": "27395",
+          "viewersCanCopyContent": true,
+          "permissions": [
+            {
+              "id": "10674486841454185284",
+              "displayName": "rain lesondato",
+              "type": "user",
+              "kind": "drive#permission",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKsowiwnA7JP49TIZyPPcFZBJCC7PNtcyKSuZlkhC1sPvhdlg=s64",
+              "emailAddress": "bagguard21@gmail.com",
+              "role": "owner",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "hasThumbnail": true,
+          "spaces": [
+            "drive"
+          ],
+          "id": "1YkeCcqhaWZTk70_CBCaVLQ5xbG5IyFzR",
+          "name": "Veltrona_Employee_Handbook.pdf",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "createdTime": "2026-12-14T12:23:57.112Z",
+          "modifiedTime": "2026-12-14T11:46:42.801Z",
+          "modifiedByMeTime": "2026-12-14T11:46:42.801Z",
+          "viewedByMeTime": "2026-12-14T12:23:57.112Z",
+          "quotaBytesUsed": "27395",
+          "version": "3",
+          "originalFilename": "Veltrona_Employee_Handbook.pdf",
+          "ownedByMe": true,
+          "fullFileExtension": "pdf",
+          "isAppAuthorized": false,
+          "capabilities": {
+            "canChangeViewersCanCopyContent": true,
+            "canEdit": true,
+            "canCopy": true,
+            "canComment": true,
+            "canAddChildren": false,
+            "canDelete": true,
+            "canDownload": true,
+            "canListChildren": false,
+            "canRemoveChildren": false,
+            "canRename": true,
+            "canTrash": true,
+            "canReadRevisions": true,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canMoveItemIntoTeamDrive": true,
+            "canUntrash": true,
+            "canModifyContent": true,
+            "canMoveItemOutOfDrive": true,
+            "canAddMyDriveParent": false,
+            "canRemoveMyDriveParent": true,
+            "canMoveItemWithinDrive": true,
+            "canShare": true,
+            "canMoveChildrenWithinDrive": false,
+            "canModifyContentRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canAcceptOwnership": false,
+            "canReadLabels": false,
+            "canModifyLabels": false,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canRemoveContentRestriction": false,
+            "canDisableInheritedPermissions": false,
+            "canEnableInheritedPermissions": true,
+            "canChangeItemDownloadRestriction": true,
+            "canStartApproval": false,
+            "canAccessViaGenAi": true
+          },
+          "thumbnailVersion": "1",
+          "modifiedByMe": true,
+          "permissionIds": [
+            "10674486841454185284"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "sha1Checksum": "ac4d3c2a4f9843955afe459b30373b8fed924efe",
+          "sha256Checksum": "bac31ac225a5c14bbc59aeaed9c8a0d5f2bc47ae39096a590e8239adc947bfda",
+          "inheritedPermissionsDisabled": false,
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "clientEncryptionDetails": {
+            "decryptionMetadata": {
+              "wrappedKey": "",
+              "kaclsId": "0",
+              "aes256GcmChunkSize": "unset",
+              "keyFormat": "unsetKeyFormat",
+              "encryptionResourceKeyHash": ""
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "kind": "drive#file",
+          "fileExtension": "pdf",
+          "copyRequiresWriterPermission": false,
+          "md5Checksum": "01e4194f3722b7f8b78414b69c31738d",
+          "writersCanShare": true,
+          "viewedByMe": true,
+          "mimeType": "application/pdf",
+          "parents": [
+            "1wnbQPKPmWm8BhG-F3C3nYP0JFxfFEPRm"
+          ],
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBMu2BdsRMPIFlsou31DMm6Ea5xKewdssLu1XHdsnnICdTH_CzNF50ByrizMr5XnHTWDqDM_ESDSM5uz74OVbvKn3q1ORK5gulqcXfK7LCReFItblw=s220",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/pdf",
+          "shared": false,
+          "lastModifyingUser": {
+            "displayName": "rain lesondato",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "10674486841454185284",
+            "emailAddress": "bagguard21@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKsowiwnA7JP49TIZyPPcFZBJCC7PNtcyKSuZlkhC1sPvhdlg=s64"
+          },
+          "owners": [
+            {
+              "displayName": "rain lesondato",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "10674486841454185284",
+              "emailAddress": "bagguard21@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKsowiwnA7JP49TIZyPPcFZBJCC7PNtcyKSuZlkhC1sPvhdlg=s64"
+            }
+          ],
+          "headRevisionId": "0B-SzCMsBEFwrRGIwVTRiZXZ3ckJrMWlZaGtaeldBTW1WalFRPQ",
+          "webViewLink": "https://drive.google.com/file/d/1-KvLWWVcQuxLeZQGGb7H5lxoXjb_o-Qb/view?usp=drivesdk",
+          "webContentLink": "https://drive.google.com/uc?id=1-KvLWWVcQuxLeZQGGb7H5lxoXjb_o-Qb&export=download",
+          "size": "28787",
+          "viewersCanCopyContent": true,
+          "permissions": [
+            {
+              "id": "10674486841454185284",
+              "displayName": "rain lesondato",
+              "type": "user",
+              "kind": "drive#permission",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKsowiwnA7JP49TIZyPPcFZBJCC7PNtcyKSuZlkhC1sPvhdlg=s64",
+              "emailAddress": "bagguard21@gmail.com",
+              "role": "owner",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "hasThumbnail": true,
+          "spaces": [
+            "drive"
+          ],
+          "id": "1-KvLWWVcQuxLeZQGGb7H5lxoXjb_o-Qb",
+          "name": "Veltrona_Product_Catalog.pdf",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "createdTime": "2026-12-14T12:23:57.077Z",
+          "modifiedTime": "2026-12-14T11:46:41.924Z",
+          "modifiedByMeTime": "2026-12-14T11:46:41.924Z",
+          "viewedByMeTime": "2026-12-14T12:23:57.077Z",
+          "quotaBytesUsed": "28787",
+          "version": "3",
+          "originalFilename": "Veltrona_Product_Catalog.pdf",
+          "ownedByMe": true,
+          "fullFileExtension": "pdf",
+          "isAppAuthorized": false,
+          "capabilities": {
+            "canChangeViewersCanCopyContent": true,
+            "canEdit": true,
+            "canCopy": true,
+            "canComment": true,
+            "canAddChildren": false,
+            "canDelete": true,
+            "canDownload": true,
+            "canListChildren": false,
+            "canRemoveChildren": false,
+            "canRename": true,
+            "canTrash": true,
+            "canReadRevisions": true,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canMoveItemIntoTeamDrive": true,
+            "canUntrash": true,
+            "canModifyContent": true,
+            "canMoveItemOutOfDrive": true,
+            "canAddMyDriveParent": false,
+            "canRemoveMyDriveParent": true,
+            "canMoveItemWithinDrive": true,
+            "canShare": true,
+            "canMoveChildrenWithinDrive": false,
+            "canModifyContentRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canAcceptOwnership": false,
+            "canReadLabels": false,
+            "canModifyLabels": false,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canRemoveContentRestriction": false,
+            "canDisableInheritedPermissions": false,
+            "canEnableInheritedPermissions": true,
+            "canChangeItemDownloadRestriction": true,
+            "canStartApproval": false,
+            "canAccessViaGenAi": true
+          },
+          "thumbnailVersion": "1",
+          "modifiedByMe": true,
+          "permissionIds": [
+            "10674486841454185284"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "sha1Checksum": "c551569694a6654e0ad7140e6d01b7d5e7d7c6cf",
+          "sha256Checksum": "aa19e6642f4ab4e7f0e2b6a21fdc7ef85b1caf1452f077db1f31020beb1c861b",
+          "inheritedPermissionsDisabled": false,
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "clientEncryptionDetails": {
+            "decryptionMetadata": {
+              "wrappedKey": "",
+              "kaclsId": "0",
+              "aes256GcmChunkSize": "unset",
+              "keyFormat": "unsetKeyFormat",
+              "encryptionResourceKeyHash": ""
+            }
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Wait 1 Second",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates By File ID": {
+      "main": [
+        [
+          {
+            "node": "Return Downloaded File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sentence Transformers": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return Downloaded File": {
+      "main": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 1 Second": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates By File ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7dbc2ebf-464d-474b-9112-01b1fd0d4905",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c915b4bbf064834ca0d7553895952ff7b074af8570b8856cee9fd280a808978"
+  },
+  "nodeGroups": [],
+  "id": "8crm42xMJbNYMjOP",
+  "tags": []
+}
