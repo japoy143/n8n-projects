@@ -1,6 +1,6 @@
 # AI Lead Qualification & Enrichment Pipeline
 
-Project 3 is a single n8n workflow that receives a lead from a webhook, normalizes the basic details, fetches the lead's website, extracts company signals, scores the lead with rule points and an LLM, and routes it by tier.
+This project is a single n8n workflow that receives a lead from a webhook, normalizes the basic details, fetches the lead's website, extracts company signals, scores the lead with rule points and an LLM, and routes it by tier.
 
 - **Hot leads** go to HubSpot, a Slack alert, and a Gmail draft.
 - **Warm leads** go to the Warm Leads Google Sheet and the `cold_leads` data table.
